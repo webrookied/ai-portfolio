@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-08",
+  "generatedAt": "2026-12-08T22:00:00+08:00",
+  "review": [
+    {
+      "id": "w_25730a63f4",
+      "word": "affect",
+      "pos": "v.",
+      "ipa": "/əˈfekt/",
+      "meaning": "影响",
+      "example": "The new policy will affect thousands of students."
+    },
+    {
+      "id": "w_70e98a4d7f",
+      "word": "maintain",
+      "pos": "v.",
+      "ipa": "/meɪnˈteɪn/",
+      "meaning": "维持；坚持",
+      "example": "It is important to maintain a healthy lifestyle."
+    },
+    {
+      "id": "w_794a6421b2",
+      "word": "opportunity",
+      "pos": "n.",
+      "ipa": "/ˌɒpəˈtjuːnəti/",
+      "meaning": "机会",
+      "example": "Studying abroad gives you an opportunity to experience a new culture."
+    }
+  ],
+  "new": [
+    {
+      "id": "w_893b3bb5d0",
+      "word": "efficient",
+      "pos": "adj.",
+      "ipa": "/ɪˈfɪʃnt/",
+      "meaning": "高效的",
+      "example": "The new system is more efficient than the old one."
+    },
+    {
+      "id": "w_7237ea3d38",
+      "word": "demonstrate",
+      "pos": "v.",
+      "ipa": "/ˈdemənstreɪt/",
+      "meaning": "证明；演示",
+      "example": "The results demonstrate the importance of daily practice."
+    },
+    {
+      "id": "w_06c7716f52",
+      "word": "reliable",
+      "pos": "adj.",
+      "ipa": "/rɪˈlaɪəbl/",
+      "meaning": "可靠的",
+      "example": "We need a reliable source of information."
+    },
+    {
+      "id": "w_28cc45bb86",
+      "word": "phenomenon",
+      "pos": "n.",
+      "ipa": "/fəˈnɒmɪnən/",
+      "meaning": "现象",
+      "example": "Online learning has become a common phenomenon."
+    },
+    {
+      "id": "w_1fc9b1b3e8",
+      "word": "acquire",
+      "pos": "v.",
+      "ipa": "/əˈkwaɪə(r)/",
+      "meaning": "获得；习得",
+      "example": "Children acquire language skills quickly."
+    }
+  ],
+  "quiz": [
+    {
+      "type": "choice",
+      "prompt": "affect 的意思是？",
+      "options": ["影响", "接受", "避免", "提供"],
+      "answer": "影响",
+      "explain": "affect 作动词表示“影响”；effect 作名词才是“影响、效果”。"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which word means “维持；坚持”？",
+      "options": ["maintain", "acquire", "demonstrate", "efficient"],
+      "answer": "maintain",
+      "explain": "maintain 表示“维持、保持”，也可指“坚持某种观点”。"
+    },
+    {
+      "type": "usage",
+      "prompt": "The new system is more ____, so it saves a lot of time.",
+      "options": ["efficient", "reliable", "significant", "typical"],
+      "answer": "efficient",
+      "explain": "句意是“新系统更高效，所以节省大量时间”，efficient 最贴合。"
+    },
+    {
+      "type": "usage",
+      "prompt": "Online learning has become a common ____.",
+      "options": ["phenomenon", "opportunity", "ability", "source"],
+      "answer": "phenomenon",
+      "explain": "phenomenon 表示“现象”，common phenomenon 是常见搭配。"
+    },
+    {
+      "type": "reverse",
+      "prompt": "“获得；习得”对应的英文单词是？",
+      "options": ["acquire", "affect", "maintain", "demonstrate"],
+      "answer": "acquire",
+      "explain": "acquire 表示“获得、习得”，常与 skills、knowledge 搭配。"
+    },
+    {
+      "type": "usage",
+      "prompt": "The results ____ that daily practice is important.",
+      "options": ["demonstrate", "reliable", "acquire", "maintain"],
+      "answer": "demonstrate",
+      "explain": "demonstrate that... 表示“证明/表明……”，主语 results 与 demonstrate 搭配自然。"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "LINGUA · 语灵纪元",
+  "short_name": "语灵纪元",
+  "description": "游戏化多语种学习：在冒险中记单词、练听力、做听写与阅读。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1022",
+  "theme_color": "#0b1022",
+  "categories": ["education", "games"],
+  "icons": [
+    {
+      "src": "assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

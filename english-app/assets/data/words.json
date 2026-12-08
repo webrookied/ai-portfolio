@@ -1,0 +1,92 @@
+[
+  {
+    "id": "w_25730a63f4",
+    "word": "affect",
+    "firstSeen": "2026-11-28",
+    "timesSeen": 4,
+    "lastResult": "correct",
+    "status": "review",
+    "nextReviewAt": "2026-12-08"
+  },
+  {
+    "id": "w_70e98a4d7f",
+    "word": "maintain",
+    "firstSeen": "2026-11-30",
+    "timesSeen": 3,
+    "lastResult": "wrong",
+    "status": "review",
+    "nextReviewAt": "2026-12-08"
+  },
+  {
+    "id": "w_794a6421b2",
+    "word": "opportunity",
+    "firstSeen": "2026-11-26",
+    "timesSeen": 5,
+    "lastResult": "correct",
+    "status": "review",
+    "nextReviewAt": "2026-12-08"
+  },
+  {
+    "id": "w_893b3bb5d0",
+    "word": "efficient",
+    "firstSeen": "2026-12-08",
+    "timesSeen": 0,
+    "lastResult": null,
+    "status": "new",
+    "nextReviewAt": "2026-12-09"
+  },
+  {
+    "id": "w_7237ea3d38",
+    "word": "demonstrate",
+    "firstSeen": "2026-12-08",
+    "timesSeen": 0,
+    "lastResult": null,
+    "status": "new",
+    "nextReviewAt": "2026-12-09"
+  },
+  {
+    "id": "w_06c7716f52",
+    "word": "reliable",
+    "firstSeen": "2026-12-08",
+    "timesSeen": 0,
+    "lastResult": null,
+    "status": "new",
+    "nextReviewAt": "2026-12-09"
+  },
+  {
+    "id": "w_28cc45bb86",
+    "word": "phenomenon",
+    "firstSeen": "2026-12-08",
+    "timesSeen": 0,
+    "lastResult": null,
+    "status": "new",
+    "nextReviewAt": "2026-12-09"
+  },
+  {
+    "id": "w_1fc9b1b3e8",
+    "word": "acquire",
+    "firstSeen": "2026-12-08",
+    "timesSeen": 0,
+    "lastResult": null,
+    "status": "new",
+    "nextReviewAt": "2026-12-09"
+  },
+  {
+    "id": "w_bce05bfb44",
+    "word": "significant",
+    "firstSeen": "2026-11-20",
+    "timesSeen": 6,
+    "lastResult": "correct",
+    "status": "mastered",
+    "nextReviewAt": "2026-12-20"
+  },
+  {
+    "id": "w_596bd71c22",
+    "word": "contribute",
+    "firstSeen": "2026-11-22",
+    "timesSeen": 5,
+    "lastResult": "correct",
+    "status": "mastered",
+    "nextReviewAt": "2026-12-22"
+  }
+]

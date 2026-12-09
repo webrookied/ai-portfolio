@@ -1,0 +1,56 @@
+import type { QuestionType, ReviewStatus } from "@/lib/database.types";
+
+/**
+ * 今日任务的视图契约。
+ * 单独成文件的原因：这些类型同时被服务端（出题/用例层）和客户端组件使用，
+ * 若直接从 `@/server/*` 导入，会触发 `server-only` 报错并把服务端代码打进浏览器包。
+ */
+
+export interface QuizQuestion {
+  /** 题目唯一身份 = `${wordId}:${type}`，由服务端生成，客户端只回传不计算 */
+  key: string;
+  type: QuestionType;
+  wordId: number;
+  word: string;
+  prompt: string;
+  options: string[];
+  answer: string;
+  explain: string;
+}
+
+export interface DailyWordView {
+  id: number;
+  word: string;
+  pos: string | null;
+  ipa: string | null;
+  meaning: string;
+  example: string | null;
+  /** true = 到期复习词，false = 今日新词 */
+  isReview: boolean;
+}
+
+export interface DailySnapshot {
+  taskDate: string;
+  tz: string;
+  completed: boolean;
+  words: DailyWordView[];
+  questions: QuizQuestion[];
+  /** key -> 是否答对；未作答的题不出现在表中 */
+  answered: Record<string, boolean>;
+}
+
+export interface SubmitAnswerResult {
+  recorded: boolean;
+  questionKey: string;
+  status: ReviewStatus;
+  timesSeen: number;
+  nextReviewAt: string;
+  taskDate: string;
+  completed: boolean;
+}
+
+export const QUESTION_TYPE_LABEL: Record<QuestionType, string> = {
+  choice: "看词选义",
+  reverse: "看义选词",
+  usage: "例句填空",
+};

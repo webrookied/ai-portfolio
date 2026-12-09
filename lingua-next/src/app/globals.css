@@ -1,0 +1,66 @@
+@import "../styles/main.css";
+@import "../styles/pages.css";
+@import "../styles/social.css";
+@import "../styles/lesson.css";
+
+/* Next 版补充：以上 CSS 来自旧静态站，未包含以下两项 */
+
+/* next/image 未使用时避免图片被全局 max-width 影响布局 */
+img {
+  max-width: 100%;
+}
+
+/* 登录页表单复用旧站的 panel/card 视觉，这里只补最小必要样式 */
+.auth-card {
+  width: min(420px, 100%);
+  margin: 8vh auto 0;
+  padding: 28px;
+  border-radius: var(--r-lg, 22px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-card__title {
+  margin: 0;
+  font-size: 24px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-field__label {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.auth-field__input {
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font-size: 15px;
+}
+
+.auth-field__input:focus-visible {
+  outline: 2px solid var(--violet, #8f7bff);
+  outline-offset: 1px;
+}
+
+.auth-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--red, #ff6b81);
+}
+
+.auth-hint {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}

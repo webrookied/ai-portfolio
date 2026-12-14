@@ -78,15 +78,17 @@ export async function loadDaily(input: LoadDailyInput): Promise<DailySnapshot> {
       taskDate: typedTask.task_date,
       tz: typedTask.tz,
       completed: typedTask.completed,
+      openedDays: await fetchOpenedDays(supabase),
       words: [],
       questions: [],
       answered: {},
     };
   }
 
-  const [rows, attempts] = await Promise.all([
+  const [rows, attempts, openedDays] = await Promise.all([
     fetchWordsInOrder(supabase, wordIds),
     fetchAnswered(supabase, typedTask.task_date),
+    fetchOpenedDays(supabase),
   ]);
 
   // 复习词的边界由数据库记录：word_ids 的前 review_count 个来自复习查询，其余是新词。
@@ -106,6 +108,7 @@ export async function loadDaily(input: LoadDailyInput): Promise<DailySnapshot> {
     taskDate: typedTask.task_date,
     tz: typedTask.tz,
     completed: typedTask.completed,
+    openedDays,
     words: rows.map((row) => ({
       id: row.id,
       word: row.word,
@@ -173,6 +176,24 @@ async function fetchAnswered(
     map.set(questionKey(row.word_id, type), row.is_correct);
   }
   return map;
+}
+
+/**
+ * 累计打开天数 = 本人的 daily_task 行数（unique(user_id, task_date) 保证一人一天一条）。
+ * 只读聚合，不新增表/列；RLS 会自动把范围收窄到本人。
+ * 语义是「累计打开」，不做连续天数与中断惩罚。
+ */
+async function fetchOpenedDays(
+  supabase: Awaited<ReturnType<typeof createSupabaseClient>>,
+): Promise<number> {
+  const { count, error } = await supabase
+    .from("daily_task")
+    .select("id", { count: "exact", head: true });
+
+  if (error !== null) {
+    throw new DatabaseError(`读取打开天数失败：${error.message}`, error);
+  }
+  return count ?? 0;
 }
 
 /**

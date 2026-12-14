@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { Momo } from "@/components/journal/Momo";
 import type {
   DailySnapshot,
   QuizQuestion,
@@ -10,18 +11,23 @@ import type {
 import { QUESTION_TYPE_LABEL } from "@/lib/daily.types";
 
 /**
- * 今日任务看板。
+ * 今日任务看板（日光手账版）。
  *
- * 与旧版 views.js daily() 的差异：
- *   1. 全部走 JSX 文本插值，不拼接 innerHTML，词库里的 <img onerror> 之类内容
- *      不可能被当成脚本执行（旧版 P0 存储型 XSS）。
- *   2. 题目身份 key 由服务端算好放在 question.key 里，前端只回传不重新计算
- *      （旧版在两个文件里各有一份 questionKey，且 key 绑题干文案）。
- *   3. 提交后立即锁住该题的全部选项，把「双击重复计分」挡在 UI 层；
- *      后端 record_attempt() 的幂等只是第二道保险。
+ * 规则层完全沿用服务端：题目、题序、正确答案、是否已答都由 loadDaily/buildQuiz
+ * 决定，本组件只做展示与提交。
+ *   · 题目身份 key 由服务端算好，前端只回传（不重新计算）；
+ *   · 提交后锁住该题全部选项，双击重复计分挡在 UI 层，
+ *     record_attempt() 的幂等是第二道保险；
+ *   · 小测规则未改动：每题只答一次、答错次日重排。
+ *
+ * 新增的只是「结算层」：墨点、进度、完成结算与结算后的分享入口。
+ * 墨点是展示值，按本次作答累计，不落库（本版不改表结构）。
  */
 
 const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
+
+const POINTS_CORRECT = 10;
+const POINTS_WRONG = 3;
 
 interface ApiFailure {
   ok: false;
@@ -42,6 +48,106 @@ interface AnswerState {
   picked: string | null;
 }
 
+type ShareState = "idle" | "copied" | "error";
+
+/** 把 YYYY-MM-DD 印成手账日期，不经过 Date，避免服务端/客户端时区差 */
+function formatStampDate(taskDate: string): string {
+  const [year = "", month = "", day = ""] = taskDate.split("-");
+  return `${year}.${month}.${day}`;
+}
+
+interface CompletionCardProps {
+  taskDate: string;
+  tz: string;
+  total: number;
+  correctCount: number;
+  accuracy: number;
+  points: number;
+  openedDays: number;
+  reviewCount: number;
+  freshCount: number;
+  shareState: ShareState;
+  onShare: () => void;
+}
+
+/** 完成结算：只在所有题都答完后出现，分享入口也只在这里露出 */
+function CompletionCard({
+  taskDate,
+  tz,
+  total,
+  correctCount,
+  accuracy,
+  points,
+  openedDays,
+  reviewCount,
+  freshCount,
+  shareState,
+  onShare,
+}: CompletionCardProps) {
+  return (
+    <section className="journal-complete" role="status" aria-live="polite">
+      <div className="journal-complete__stamp" aria-hidden="true">
+        今日
+        <br />
+        结清
+      </div>
+
+      <div className="journal-complete__body">
+        <p className="journal-kicker">SETTLEMENT · 今日结算</p>
+        <h2 className="journal-complete__title">
+          这一页<span className="journal-hl">写完了</span>
+        </h2>
+        <p className="journal-complete__line">
+          答对 <b className="journal-num">{correctCount}</b> / {total} 题 · 复习 {reviewCount} · 新词{" "}
+          {freshCount}
+        </p>
+
+        <div className="journal-complete__stats">
+          <div>
+            <b className="journal-num">+{points}</b>
+            <span>墨点</span>
+          </div>
+          <div>
+            <b className="journal-num">{accuracy}%</b>
+            <span>正确率</span>
+          </div>
+          <div>
+            <b className="journal-num">{openedDays}</b>
+            <span>打开天数</span>
+          </div>
+        </div>
+
+        <div className="journal-complete__momo">
+          <Momo className="journal-complete__momo-art" />
+          <p>答错的词已经排进下次复习，明天它们会自己找上门。</p>
+        </div>
+
+        <div className="journal-share">
+          <button
+            type="button"
+            className="journal-btn journal-btn--citrus"
+            onClick={onShare}
+            disabled={shareState === "copied"}
+          >
+            {shareState === "copied" ? "已复制战绩" : "分享今日手账"}
+          </button>
+          <small>
+            {shareState === "copied"
+              ? "已复制到剪贴板，去粘贴给朋友吧。"
+              : shareState === "error"
+                ? "当前环境不支持分享，请手动复制。"
+                : "只分享文字战报，不生成图片。"}
+          </small>
+        </div>
+
+        <p className="journal-complete__foot">
+          结清于 {taskDate} · {tz}
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
   const [answers, setAnswers] = useState<Record<string, AnswerState>>(() => {
     const initial: Record<string, AnswerState> = {};
@@ -54,14 +160,58 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
     () => new Set<string>(),
   );
   const [failure, setFailure] = useState<string | null>(null);
+  const [shareState, setShareState] = useState<ShareState>("idle");
 
+  const total = snapshot.questions.length;
   const answeredCount = useMemo(
     () =>
       snapshot.questions.filter((question) => answers[question.key] !== undefined)
         .length,
     [answers, snapshot.questions],
   );
-  const finished = snapshot.questions.length > 0 && answeredCount >= snapshot.questions.length;
+  const correctCount = useMemo(
+    () => Object.values(answers).filter((answer) => answer.correct).length,
+    [answers],
+  );
+  const points = useMemo(
+    () =>
+      Object.values(answers).reduce(
+        (sum, answer) => sum + (answer.correct ? POINTS_CORRECT : POINTS_WRONG),
+        0,
+      ),
+    [answers],
+  );
+  const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+  const percent = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+  const finished = total > 0 && answeredCount >= total;
+
+  const reviewWords = useMemo(
+    () => snapshot.words.filter((word) => word.isReview),
+    [snapshot.words],
+  );
+  const freshWords = useMemo(
+    () => snapshot.words.filter((word) => !word.isReview),
+    [snapshot.words],
+  );
+
+  // 答完最后一题时把结算卡滚进视野；首次进入就已完成的不做跳动
+  const completeRef = useRef<HTMLDivElement>(null);
+  const wasFinished = useRef(finished);
+  useEffect(() => {
+    if (finished && !wasFinished.current) {
+      completeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    wasFinished.current = finished;
+  }, [finished]);
+
+  const momoLine = useMemo(() => {
+    if (total === 0) return "今天没有排到卡片，明天再来翻一页。";
+    if (finished) return `今天 ${total} 张卡片都翻完了，手账盖章成功。`;
+    if (answeredCount === 0) {
+      return `今天有 ${total} 张卡片：复习 ${reviewWords.length} 张、新词 ${freshWords.length} 张。先看一遍再开答。`;
+    }
+    return `还剩 ${total - answeredCount} 题，答完就结算今天的墨点。`;
+  }, [answeredCount, finished, freshWords.length, reviewWords.length, total]);
 
   const submitAnswer = useCallback(
     async (question: QuizQuestion, option: string): Promise<void> => {
@@ -118,104 +268,256 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
   const optionClass = useCallback(
     (question: QuizQuestion, option: string): string => {
       const record = answers[question.key];
-      if (record === undefined) return "daily-opt";
-      if (option === question.answer) return "daily-opt is-correct";
-      if (record.picked === option) return "daily-opt is-wrong";
-      return "daily-opt is-dim";
+      if (record === undefined) return "journal-opt";
+      if (option === question.answer) return "journal-opt is-correct";
+      if (record.picked === option) return "journal-opt is-wrong";
+      return "journal-opt is-dim";
     },
     [answers],
   );
 
+  const handleShare = useCallback(async (): Promise<void> => {
+    const summary = [
+      `LINGUA 日光手账 · ${snapshot.taskDate}`,
+      `答对 ${correctCount}/${total} 题，正确率 ${accuracy}%，拿到 ${points} 墨点。`,
+      `累计打开 ${snapshot.openedDays} 天。`,
+    ].join("\n");
+
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({ title: "LINGUA 日光手账", text: summary });
+        setShareState("idle");
+        return;
+      }
+      if (navigator.clipboard === undefined) {
+        setShareState("error");
+        return;
+      }
+      await navigator.clipboard.writeText(summary);
+      setShareState("copied");
+    } catch (error) {
+      // 用户主动取消分享不算失败
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+      setShareState("error");
+    }
+  }, [
+    accuracy,
+    correctCount,
+    points,
+    snapshot.openedDays,
+    snapshot.taskDate,
+    total,
+  ]);
+
+  const handleShareClick = useCallback((): void => {
+    void handleShare();
+  }, [handleShare]);
+
   return (
-    <section className="daily-view">
-      <div className="academy-head">
-        <div className="academy-head__title">
-          今日任务
-          <span>DAILY MISSION</span>
+    <section className="journal-daily">
+      <header className="journal-head">
+        <div className="journal-head__main">
+          <p className="journal-kicker">DAILY JOURNAL · 日光手账</p>
+          <h1 className="journal-title">
+            今日<span className="journal-hl">手账</span>
+          </h1>
+          <p className="journal-sub">复习词 → 新词 → 小测，答完自动结算。</p>
         </div>
-        <div className="academy-head__meta">
-          <span className={`chip ${finished ? "chip--green" : "chip--violet"}`}>
-            {answeredCount}/{snapshot.questions.length} 题
-          </span>
-          <span className="chip chip--cyan">{snapshot.taskDate}</span>
+
+        <div className="journal-stamp" aria-label={`任务日期 ${snapshot.taskDate}`}>
+          <span className="journal-stamp__label">TODAY</span>
+          <b className="journal-num">{formatStampDate(snapshot.taskDate)}</b>
+          <span className="journal-stamp__tz">{snapshot.tz}</span>
+        </div>
+      </header>
+
+      <div className="journal-momo-strip">
+        <Momo className="journal-momo-strip__art" />
+        <div className="journal-momo-strip__say">
+          <b>纸灵 Momo</b>
+          <p>{momoLine}</p>
+        </div>
+        <span className="journal-chip journal-chip--ink">第 {snapshot.openedDays} 天</span>
+      </div>
+
+      <div className="journal-stats">
+        <div className="journal-stat">
+          <span>打开天数</span>
+          <b className="journal-num">{snapshot.openedDays}</b>
+          <small>累计打开，不要求连续</small>
+        </div>
+        <div className="journal-stat">
+          <span>复习词</span>
+          <b className="journal-num">{reviewWords.length}</b>
+          <small>到期的词先来报到</small>
+        </div>
+        <div className="journal-stat">
+          <span>新词</span>
+          <b className="journal-num">{freshWords.length}</b>
+          <small>今天补的卡片</small>
+        </div>
+        <div className="journal-stat">
+          <span>墨点</span>
+          <b className="journal-num">+{points}</b>
+          <small>按本次作答累计</small>
         </div>
       </div>
 
-      <p className="daily-note">
-        答错的词次日重新出现，连对两次进入 3 天间隔，再连对进入 30 天间隔。
-      </p>
-
-      <div className="daily-block">
-        <div className="sec-head">
-          <div className="sec-head__title">今日单词</div>
-          <div className="sec-head__sub">
-            {snapshot.words.length > 0
-              ? `复习 ${snapshot.words.filter((word) => word.isReview).length} · 新词 ${snapshot.words.filter((word) => !word.isReview).length}`
-              : "暂无内容"}
-          </div>
+      <div className="journal-progress">
+        <div className="journal-progress__row">
+          <span>今日进度</span>
+          <b className="journal-num">
+            {answeredCount} / {total}
+          </b>
         </div>
+        <div
+          className="journal-progress__bar"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={Math.max(total, 1)}
+          aria-valuenow={answeredCount}
+          aria-label="今日答题进度"
+        >
+          <span style={{ width: `${percent}%` }} />
+        </div>
+        <p className="journal-progress__note">
+          答对 +{POINTS_CORRECT} 墨点 · 答错 +{POINTS_WRONG} 墨点，每题只计一次。
+        </p>
+      </div>
+
+      {finished ? (
+        <div ref={completeRef}>
+          <CompletionCard
+            taskDate={snapshot.taskDate}
+            tz={snapshot.tz}
+            total={total}
+            correctCount={correctCount}
+            accuracy={accuracy}
+            points={points}
+            openedDays={snapshot.openedDays}
+            reviewCount={reviewWords.length}
+            freshCount={freshWords.length}
+            shareState={shareState}
+            onShare={handleShareClick}
+          />
+        </div>
+      ) : null}
+
+      <div className="journal-block">
+        <div className="journal-section-head">
+          <h2 className="journal-section-title">
+            今日<span className="journal-hl">单词</span>
+          </h2>
+          <p className="journal-section-sub">
+            复习 {reviewWords.length} · 新词 {freshWords.length}
+          </p>
+        </div>
+
         {snapshot.words.length === 0 ? (
-          <p className="empty-note">词库里还没有可学的单词。</p>
+          <p className="journal-empty">今天的清单是空的，明天再来翻一页。</p>
         ) : (
-          <div className="daily-words">
-            {snapshot.words.map((word) => (
-              <article className="daily-word" key={word.id}>
-                <div className="daily-word__top">
-                  <span className={`chip ${word.isReview ? "chip--gold" : "chip--cyan"}`}>
-                    {word.isReview ? "复习" : "新词"}
-                  </span>
-                </div>
-                <div className="daily-word__head">
-                  <b>{word.word}</b>
-                  {word.ipa !== null && word.ipa !== "" ? (
-                    <span className="daily-word__ipa">{word.ipa}</span>
-                  ) : null}
-                </div>
-                <div className="daily-word__meaning">
-                  {word.pos !== null && word.pos !== "" ? <em>{word.pos}</em> : null}
-                  <span>{word.meaning}</span>
-                </div>
-                {word.example !== null && word.example !== "" ? (
-                  <p className="daily-word__example">{word.example}</p>
-                ) : null}
-              </article>
-            ))}
-          </div>
+          <>
+            <h3 className="journal-subtitle">复习词</h3>
+            {reviewWords.length === 0 ? (
+              <p className="journal-none">今天没有到期的复习词，从新词开始。</p>
+            ) : (
+              <div className="journal-words">
+                {reviewWords.map((word) => (
+                  <article className="journal-word" key={word.id}>
+                    <div className="journal-word__top">
+                      <span className="journal-chip journal-chip--citrus">复习</span>
+                      {word.pos !== null && word.pos !== "" ? (
+                        <span className="journal-word__pos">{word.pos}</span>
+                      ) : null}
+                    </div>
+                    <div className="journal-word__head">
+                      <b>{word.word}</b>
+                      {word.ipa !== null && word.ipa !== "" ? (
+                        <span className="journal-word__ipa">{word.ipa}</span>
+                      ) : null}
+                    </div>
+                    <p className="journal-word__meaning">
+                      <span className="journal-hl">{word.meaning}</span>
+                    </p>
+                    {word.example !== null && word.example !== "" ? (
+                      <p className="journal-word__example">{word.example}</p>
+                    ) : null}
+                  </article>
+                ))}
+              </div>
+            )}
+
+            <h3 className="journal-subtitle">新词</h3>
+            {freshWords.length === 0 ? (
+              <p className="journal-none">今天没有新词，把复习词写熟就够了。</p>
+            ) : (
+              <div className="journal-words">
+                {freshWords.map((word) => (
+                  <article className="journal-word" key={word.id}>
+                    <div className="journal-word__top">
+                      <span className="journal-chip journal-chip--leaf">新词</span>
+                      {word.pos !== null && word.pos !== "" ? (
+                        <span className="journal-word__pos">{word.pos}</span>
+                      ) : null}
+                    </div>
+                    <div className="journal-word__head">
+                      <b>{word.word}</b>
+                      {word.ipa !== null && word.ipa !== "" ? (
+                        <span className="journal-word__ipa">{word.ipa}</span>
+                      ) : null}
+                    </div>
+                    <p className="journal-word__meaning">
+                      <span className="journal-hl">{word.meaning}</span>
+                    </p>
+                    {word.example !== null && word.example !== "" ? (
+                      <p className="journal-word__example">{word.example}</p>
+                    ) : null}
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
 
-      <div className="daily-block">
-        <div className="sec-head">
-          <div className="sec-head__title">今日练习</div>
-          <div className="sec-head__sub">每题只计分一次</div>
+      <div className="journal-block">
+        <div className="journal-section-head">
+          <h2 className="journal-section-title">
+            今日<span className="journal-hl">小测</span>
+          </h2>
+          <p className="journal-section-sub">每题只计一次 · 答错次日再来</p>
         </div>
 
         {failure !== null ? (
-          <p className="daily-error" role="alert">
+          <p className="journal-alert" role="alert">
             {failure}
           </p>
         ) : null}
 
-        {snapshot.questions.length === 0 ? (
-          <p className="empty-note">今天没有题目。</p>
+        {total === 0 ? (
+          <p className="journal-empty">今天没有题目。</p>
         ) : (
-          <div className="daily-quiz-grid">
+          <div className="journal-quiz-grid">
             {snapshot.questions.map((question, index) => {
               const record = answers[question.key];
               const locked = record !== undefined || pendingKeys.has(question.key);
               return (
                 <article
-                  className={`daily-quiz ${record !== undefined ? "is-done" : ""}`}
+                  className={`journal-quiz ${record !== undefined ? "is-done" : ""}`}
                   key={question.key}
                 >
-                  <div className="daily-quiz__top">
-                    <span className="daily-quiz__idx">Q{index + 1}</span>
-                    <span className="chip chip--violet">
+                  <div className="journal-quiz__top">
+                    <span className="journal-quiz__idx">Q{index + 1}</span>
+                    <span className="journal-chip journal-chip--paper">
                       {QUESTION_TYPE_LABEL[question.type]}
                     </span>
                   </div>
-                  <p className="daily-quiz__prompt">{question.prompt}</p>
-                  <div className="daily-quiz__opts">
+
+                  <p className="journal-quiz__prompt">{question.prompt}</p>
+
+                  <div className="journal-quiz__opts">
                     {question.options.map((option, optionIndex) => {
                       const handleClick = (): void => {
                         void submitAnswer(question, option);
@@ -228,7 +530,7 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
                           onClick={handleClick}
                           type="button"
                         >
-                          <span className="daily-opt__mark">
+                          <span className="journal-opt__mark">
                             {OPTION_LETTERS[optionIndex] ?? optionIndex + 1}
                           </span>
                           <span>{option}</span>
@@ -236,12 +538,18 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
                       );
                     })}
                   </div>
+
                   {record !== undefined ? (
-                    <div className="daily-quiz__explain is-show">
-                      <b className={record.correct ? "is-ok" : "is-no"}>
-                        {record.correct ? "回答正确" : "回答错误"}
-                      </b>
-                      <span>{question.explain}</span>
+                    <div className="journal-feedback">
+                      <div className="journal-feedback__top">
+                        <b className={record.correct ? "is-ok" : "is-no"}>
+                          {record.correct ? "答对了" : "答错了"}
+                        </b>
+                        <span className="journal-points">
+                          +{record.correct ? POINTS_CORRECT : POINTS_WRONG} 墨点
+                        </span>
+                      </div>
+                      <p className="journal-explain">{question.explain}</p>
                     </div>
                   ) : null}
                 </article>
@@ -251,8 +559,8 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
         )}
       </div>
 
-      <p className="daily-foot">
-        任务日期 {snapshot.taskDate} · 时区 {snapshot.tz}
+      <p className="journal-foot">
+        任务日期 {snapshot.taskDate} · 时区 {snapshot.tz} · 累计打开 {snapshot.openedDays} 天
       </p>
     </section>
   );

@@ -22,8 +22,10 @@ export function SignOutButton() {
   return (
     <button
       type="button"
-      className="chip chip--violet"
-      onClick={handleClick}
+      className="journal-btn journal-btn--ghost journal-btn--sm"
+      onClick={() => {
+        void handleClick();
+      }}
       disabled={pending}
     >
       {pending ? "退出中…" : "退出登录"}

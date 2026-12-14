@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="day">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#FAF4E8" />
+<title>LINGUA · 语灵纪元 — 日光手账原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   LINGUA v2 · 日光手账 — 可交互原型
+   ============================================================ */
+:root{
+  --paper:#FAF4E8; --paper-2:#FFFCF5; --paper-3:#F3E9D7; --paper-4:#EADCC4;
+  --ink:#1F1C17; --ink-2:#5E564A; --ink-3:#8B8172;
+  --line:#E4D8C4; --line-strong:#C9B99E;
+  --brand:#E4572E; --brand-deep:#B93E1C;
+  --sun:#F2B705; --sun-soft:#FFE9A8;
+  --leaf:#237A56; --leaf-soft:#DCEFE3;
+  --sky:#2B62A8; --sky-soft:#DDE8F6;
+  --berry:#C63C56; --berry-soft:#F8E1E5;
+  --plum:#6B4E71;
+  --shadow-card:0 1px 0 rgba(255,255,255,.7) inset, 0 18px 36px -30px rgba(31,28,23,.45);
+  --shadow-pop:0 26px 70px -34px rgba(31,28,23,.55);
+  --r-sm:8px; --r-md:12px; --r-lg:18px; --r-xl:26px;
+  --serif:"Fraunces","Noto Serif CJK SC","Songti SC",serif;
+  --sans:"Manrope","Noto Sans CJK SC","PingFang SC",sans-serif;
+  --mono:"DM Mono","Noto Sans Mono CJK SC",monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+[data-theme="night"]{
+  --paper:#1C1A16; --paper-2:#24211B; --paper-3:#2C2820; --paper-4:#3A3428;
+  --ink:#F6EFE2; --ink-2:#C9BEA9; --ink-3:#9A8F7C;
+  --line:#3A3428; --line-strong:#524A3A;
+  --brand:#F07A4F; --brand-deep:#FF9A73;
+  --sun:#F5C542; --sun-soft:#4A3B14;
+  --leaf:#7CC9A4; --leaf-soft:#1F3A2D;
+  --sky:#8AB4EE; --sky-soft:#1D2F46;
+  --berry:#F08FA0; --berry-soft:#3D2228;
+  --plum:#C9A6CF;
+  --shadow-card:0 1px 0 rgba(255,255,255,.04) inset, 0 18px 36px -30px rgba(0,0,0,.8);
+  --shadow-pop:0 26px 70px -30px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--paper-3);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:24px 24px;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 60%);
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 60%);
+}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+img,svg{display:block;max-width:100%}
+::selection{background:var(--sun-soft);color:var(--ink)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.ico{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* 原型工具条 */
+.proto{position:relative;z-index:2;min-height:100vh}
+.proto__bar{
+  position:sticky;top:0;z-index:80;display:flex;align-items:center;gap:16px;
+  padding:8px 18px;background:#1B1915;color:#F7F1E5;
+  border-bottom:1px solid #000;
+}
+.proto__brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;white-space:nowrap}
+.proto__brand b{width:24px;height:24px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:13px;font-weight:600}
+.proto__screens{display:flex;gap:2px;flex-wrap:wrap}
+.proto__screens button{
+  padding:6px 11px;border-radius:999px;font-family:var(--mono);font-size:10px;letter-spacing:.04em;
+  color:rgba(247,241,229,.62);
+}
+.proto__screens button:hover{background:rgba(255,255,255,.1);color:#fff}
+.proto__screens button.is-active{background:var(--brand);color:var(--ink)}
+.proto__right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.proto__hint{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:rgba(247,241,229,.48);white-space:nowrap}
+.proto__theme{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 12px;font-family:var(--mono);font-size:9.5px;color:#fff}
+.proto__theme:hover{border-color:#fff}
+
+/* 应用外壳 */
+.stage{padding:18px;min-height:calc(100vh - 43px)}
+.app{
+  position:relative;z-index:1;display:grid;grid-template-columns:96px minmax(0,1fr);
+  max-width:1320px;margin:0 auto;min-height:calc(100vh - 79px);
+  background:var(--paper);border:1px solid var(--line-strong);border-radius:22px;
+  overflow:hidden;box-shadow:var(--shadow-pop);
+}
+.app.is-bare{grid-template-columns:1fr;border-radius:22px}
+.app.is-bare .rail,.app.is-bare .topbar{display:none}
+.rail{
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  padding:20px 10px 16px;border-right:1px solid var(--line);
+  background:var(--paper-2);position:sticky;top:0;height:100%;min-height:calc(100vh - 79px);
+}
+.rail__logo{
+  width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);
+  display:grid;place-items:center;font-family:var(--serif);font-size:22px;font-weight:600;
+  background:var(--paper);box-shadow:2px 2px 0 var(--line-strong);flex:none;
+}
+.rail__nav{display:flex;flex-direction:column;gap:5px;width:100%;margin-top:6px}
+.nav-item{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:9px 2px 8px;border-radius:12px;color:var(--ink-3);font-size:10.5px;font-weight:700;
+  transition:background .2s var(--ease),color .2s var(--ease);
+}
+.nav-item .ico{width:21px;height:21px}
+.nav-item:hover{background:var(--paper-3);color:var(--ink)}
+.nav-item.is-active{background:var(--sun-soft);color:var(--ink)}
+.nav-item.is-active::before{content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:3px;height:24px;border-radius:3px;background:var(--brand)}
+.rail__foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--mono);font-size:8px;color:var(--ink-3);letter-spacing:.04em}
+.rail__foot svg{width:34px;height:34px}
+.main{min-width:0;display:flex;flex-direction:column;min-height:100%}
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;
+  padding:12px 28px;border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(14px);
+}
+.crumb{display:flex;align-items:baseline;gap:9px;min-width:0}
+.crumb b{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.crumb span{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__hud{margin-left:auto;display:flex;align-items:center;gap:7px}
+.hud-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--line-strong);border-radius:999px;background:var(--paper-2);font-family:var(--mono);font-size:9.5px;color:var(--ink-2);white-space:nowrap}
+.hud-chip .ico{width:13px;height:13px}
+.hud-chip--sun{background:var(--sun-soft);border-color:color-mix(in srgb,var(--sun) 45%,var(--line));color:var(--ink)}
+.hud-avatar{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper-3);display:grid;place-items:center;font-family:var(--serif);font-size:13px;font-weight:600}
+.view{width:100%;max-width:1160px;margin:0 auto;padding:24px 30px 64px;outline:none;animation:viewIn .42s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* 通用 */
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 20px;margin-bottom:20px}
+.eyebrow{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--brand-deep);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:22px;height:1.5px;background:var(--brand)}
+.page-head h1{font-family:var(--serif);font-size:clamp(30px,4vw,44px);line-height:1.06;letter-spacing:-.03em;font-weight:600;margin:7px 0 5px}
+.page-head p{max-width:600px;color:var(--ink-2);font-size:13.5px;line-height:1.7}
+.page-head__stamp{margin-left:auto;flex:none}
+.stamp{
+  display:inline-grid;place-items:center;width:76px;height:76px;border-radius:50%;
+  border:2px solid var(--brand);color:var(--brand);transform:rotate(-8deg);
+  font-family:var(--mono);font-size:9px;line-height:1.2;text-align:center;letter-spacing:.08em;
+  box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--brand);
+  background:color-mix(in srgb,var(--brand) 7%,transparent);
+}
+.stamp--sm{width:58px;height:58px;font-size:8px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px var(--brand)}
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow-card)}
+.card--ink{border-color:var(--ink);box-shadow:3px 3px 0 var(--line-strong)}
+.card--tape{position:relative;margin-top:10px}
+.card--tape::before{content:"";position:absolute;top:-9px;left:26px;width:74px;height:18px;background:color-mix(in srgb,var(--sun) 52%,transparent);border-left:1px dashed color-mix(in srgb,var(--ink) 18%,transparent);border-right:1px dashed color-mix(in srgb,var(--ink) 18%,transparent);transform:rotate(-2deg)}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin:26px 0 11px}
+.sec-head h2{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:-.01em}
+.sec-head span{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);letter-spacing:.04em}
+.sec-head .link{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--brand-deep);border-bottom:1px solid currentColor}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1.5px solid var(--ink);border-radius:11px;background:var(--paper-2);color:var(--ink);
+  padding:9px 15px;font-size:13px;font-weight:700;line-height:1.2;
+  box-shadow:3px 3px 0 var(--ink);transition:transform .16s var(--ease),box-shadow .16s var(--ease),background .16s;
+}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn--primary{background:var(--brand)}
+.btn--soft{background:var(--sun-soft)}
+.btn--ghost{border-color:var(--line-strong);box-shadow:none;color:var(--ink-2);background:transparent}
+.btn--ghost:hover{border-color:var(--ink);color:var(--ink);transform:none;box-shadow:none}
+.btn--sm{padding:6px 11px;font-size:11.5px;border-width:1.2px;box-shadow:2px 2px 0 var(--ink);border-radius:9px}
+.btn--block{width:100%}
+.btn:disabled{opacity:.45;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line-strong);background:var(--paper-3);font-family:var(--mono);font-size:9.5px;letter-spacing:.03em;color:var(--ink-2);white-space:nowrap}
+.chip--sun{background:var(--sun-soft);border-color:color-mix(in srgb,var(--sun) 55%,var(--line));color:var(--ink)}
+.chip--leaf{background:var(--leaf-soft);border-color:color-mix(in srgb,var(--leaf) 38%,transparent);color:var(--leaf)}
+.chip--sky{background:var(--sky-soft);border-color:color-mix(in srgb,var(--sky) 35%,transparent);color:var(--sky)}
+.chip--berry{background:var(--berry-soft);border-color:color-mix(in srgb,var(--berry) 35%,transparent);color:var(--berry)}
+.chip--brand{background:color-mix(in srgb,var(--brand) 11%,transparent);border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-deep)}
+.mark{background:linear-gradient(180deg,transparent 56%,var(--sun-soft) 56%,var(--sun-soft) 93%,transparent 93%);padding:0 .1em}
+.muted{color:var(--ink-3)}
+.small{font-size:11.5px;color:var(--ink-3);line-height:1.6}
+
+/* 今日 */
+.today-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.today-main{min-width:0}
+.task-card{padding:16px 18px}
+.task-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.task-row:last-child{border-bottom:0;padding-bottom:2px}
+.task-box{width:20px;height:20px;border:1.5px solid var(--ink);border-radius:5px;display:grid;place-items:center;background:var(--paper);flex:none;font-size:11px;line-height:1}
+.task-row.is-done .task-box{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.task-row.is-done .task-title{text-decoration:line-through;color:var(--ink-3)}
+.task-row__meta{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);white-space:nowrap}
+.task-title{font-size:13.5px;font-weight:700}
+.task-desc{font-size:11px;color:var(--ink-3);margin-top:1px}
+.words-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.word-card{position:relative;padding:14px 15px 13px;background:var(--paper-2);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow-card)}
+.word-card__top{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.word-card__say{margin-left:auto;width:27px;height:27px;border:1px solid var(--line-strong);border-radius:50%;display:grid;place-items:center;color:var(--ink-2);background:var(--paper)}
+.word-card__say:hover{border-color:var(--ink);color:var(--ink)}
+.word-card__say .ico{width:13px;height:13px}
+.word-card h3{font-family:var(--serif);font-size:25px;line-height:1.05;letter-spacing:-.02em;font-weight:600;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.word-card h3 span{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);letter-spacing:0;font-weight:400}
+.word-card__meaning{font-size:12px;color:var(--ink-2);margin-top:5px}
+.word-card__meaning em{font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-right:5px}
+.word-card__ex{font-size:10.5px;color:var(--ink-3);line-height:1.55;margin-top:7px;border-top:1px dashed var(--line);padding-top:6px}
+.quiz-card{padding:18px}
+.quiz-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.quiz-top .progress{margin-left:auto;width:120px}
+.progress{height:7px;border-radius:999px;background:var(--paper-3);overflow:hidden}
+.progress i{display:block;height:100%;border-radius:999px;background:var(--ink);transition:width .35s var(--ease)}
+.progress--brand i{background:var(--brand)}
+.quiz-prompt{font-family:var(--serif);font-size:24px;line-height:1.28;letter-spacing:-.01em;margin:4px 0 14px;font-weight:600}
+.quiz-prompt small{display:block;font-family:var(--sans);font-size:11.5px;color:var(--ink-3);letter-spacing:0;margin-top:5px;font-weight:400}
+.opts{display:grid;gap:7px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--paper-2);font-size:13px;transition:border-color .18s,background .18s,transform .18s}
+.opt:hover:not(:disabled){border-color:var(--ink);transform:translateX(2px)}
+.opt__key{width:22px;height:22px;border:1px solid var(--line-strong);border-radius:6px;display:grid;place-items:center;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);flex:none}
+.opt__mark{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.opt.is-ok{border-color:var(--leaf);background:var(--leaf-soft)}
+.opt.is-ok .opt__key{border-color:var(--leaf);color:var(--leaf)}
+.opt.is-no{border-color:var(--berry);background:var(--berry-soft)}
+.opt.is-no .opt__key{border-color:var(--berry);color:var(--berry)}
+.opt.is-dim{opacity:.5}
+.opt:disabled{cursor:default}
+.feedback{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--paper-3);animation:fbIn .28s var(--ease)}
+@keyframes fbIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.feedback--ok{background:var(--leaf-soft);border-color:color-mix(in srgb,var(--leaf) 30%,var(--line))}
+.feedback--no{background:color-mix(in srgb,var(--brand) 8%,var(--paper-2));border-color:color-mix(in srgb,var(--brand) 25%,var(--line))}
+.feedback b{display:block;font-size:12.5px;margin-bottom:2px}
+.feedback p{font-size:11.5px;color:var(--ink-2);line-height:1.6;margin:0}
+.feedback .btn{margin-left:auto;flex:none}
+.quiz-done{text-align:center;padding:8px 0 4px}
+.quiz-done .stamp{margin:4px auto 12px;animation:stampIn .5s var(--ease)}
+@keyframes stampIn{0%{transform:rotate(-8deg) scale(1.6);opacity:0}70%{transform:rotate(-8deg) scale(.94);opacity:1}100%{transform:rotate(-8deg) scale(1)}}
+.quiz-done h3{font-family:var(--serif);font-size:26px;font-weight:600}
+.quiz-done p{font-size:12.5px;color:var(--ink-2);margin:4px 0 12px}
+.today-side{display:flex;flex-direction:column;gap:12px;position:sticky;top:82px}
+.goal-card{text-align:center}
+.ring-wrap{position:relative;width:132px;height:132px;margin:4px auto 8px}
+.ring-wrap svg{width:132px;height:132px;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--paper-3);stroke-width:9}
+.ring-fg{fill:none;stroke:var(--brand);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .5s var(--ease)}
+.ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ring-in b{font-family:var(--serif);font-size:31px;font-weight:600}
+.ring-in span{font-family:var(--mono);font-size:8.5px;color:var(--ink-3);letter-spacing:.08em;margin-top:3px}
+.week{display:flex;justify-content:space-between;gap:3px;margin-top:12px}
+.week__d{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--mono);font-size:8px;color:var(--ink-3);flex:1}
+.week__dot{width:17px;height:17px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-size:8px;color:#fff}
+.week__d.is-on .week__dot{background:var(--leaf);border-color:var(--leaf)}
+.week__d.is-today .week__dot{box-shadow:0 0 0 3px var(--sun-soft)}
+.momo-card{display:flex;gap:12px;align-items:center}
+.momo-card svg{width:66px;height:66px;flex:none}
+.momo-bubble{position:relative;font-size:11.5px;color:var(--ink-2);line-height:1.6;background:var(--paper-3);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.momo-bubble::before{content:"";position:absolute;left:-6px;top:50%;transform:translateY(-50%) rotate(45deg);width:9px;height:9px;background:var(--paper-3);border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tip-card h4{font-size:12.5px;margin-bottom:6px}
+.tip-row{display:flex;gap:7px;font-size:11px;color:var(--ink-2);line-height:1.55;padding:5px 0;border-bottom:1px dashed var(--line)}
+.tip-row:last-child{border-bottom:0}
+.tip-row .ico{width:13px;height:13px;margin-top:2px;color:var(--brand)}
+
+/* 冒险 */
+.adv-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.unit-list{padding:8px}
+.unit-item{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;padding:11px 10px;border-radius:11px;border:1px solid transparent;transition:.18s}
+.unit-item:hover{background:var(--paper-3)}
+.unit-item.is-active{border-color:var(--line-strong);background:var(--paper);box-shadow:var(--shadow-card)}
+.unit-item.is-locked{opacity:.55}
+.unit-no{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-size:10px;flex:none;background:var(--paper-2)}
+.unit-item.is-done .unit-no{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.unit-item.is-active .unit-no{background:var(--brand);color:var(--ink);border-color:var(--ink)}
+.unit-meta{min-width:0;flex:1}
+.unit-meta b{display:block;font-size:12.5px;line-height:1.3}
+.unit-meta span{display:block;font-family:var(--mono);font-size:8.5px;color:var(--ink-3);margin-top:2px}
+.unit-meta .progress{height:4px;margin-top:6px}
+.unit-head{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.unit-head h2{font-family:var(--serif);font-size:32px;line-height:1.1;letter-spacing:-.02em;font-weight:600}
+.unit-head p{font-size:12px;color:var(--ink-2);margin-top:4px;max-width:520px}
+.unit-stats{display:flex;gap:16px;margin-top:10px}
+.unit-stat b{font-family:var(--serif);font-size:20px;font-weight:600}
+.unit-stat span{display:block;font-family:var(--mono);font-size:8.5px;color:var(--ink-3)}
+.lesson-list{display:grid;gap:7px;margin-top:16px}
+.lesson-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--paper-2);transition:.18s}
+.lesson-row:hover:not(:disabled){border-color:var(--ink);transform:translateX(2px)}
+.lesson-row.is-locked{opacity:.5;cursor:not-allowed}
+.lesson-row.is-done{background:color-mix(in srgb,var(--leaf-soft) 55%,var(--paper-2))}
+.lesson-idx{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);width:22px;flex:none}
+.lesson-disc{width:32px;height:32px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;flex:none;background:var(--paper)}
+.lesson-row.is-done .lesson-disc{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.lesson-row.is-current .lesson-disc{background:var(--brand);border-color:var(--ink);color:var(--ink)}
+.lesson-info{min-width:0;flex:1}
+.lesson-info b{display:block;font-size:12.5px}
+.lesson-info span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:1px}
+.lesson-right{display:flex;align-items:center;gap:8px;flex:none}
+.stars{font-family:var(--mono);font-size:10px;color:var(--sun);letter-spacing:1px}
+.stars .off{color:var(--line-strong)}
+.route-map{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px;padding:16px 10px 11px;border:1px dashed var(--line-strong);border-radius:14px;background:var(--paper)}
+.route-map::before{content:"";position:absolute;left:9%;right:9%;top:34px;border-top:2px dashed var(--line-strong);z-index:0}
+.route-stop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink-3);font-size:9px}
+.route-dot{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line-strong);background:var(--paper-2);display:grid;place-items:center;font-family:var(--mono);font-size:9px}
+.route-stop.is-done .route-dot{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.route-stop.is-current .route-dot{background:var(--brand);border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 4px var(--sun-soft)}
+.route-stop.is-locked{opacity:.48}
+.route-name{white-space:nowrap}
+
+/* 复习 */
+.review-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line-strong);border-radius:999px;background:var(--paper-2)}
+.seg button{padding:5px 10px;border-radius:999px;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);white-space:nowrap}
+.seg button.is-active{background:var(--ink);color:var(--paper-2)}
+.review-card{padding:26px 28px;min-height:300px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.review-progress{display:flex;justify-content:center;gap:5px;margin-bottom:20px}
+.review-progress i{width:20px;height:3px;border-radius:2px;background:var(--line)}
+.review-progress i.is-done{background:var(--leaf)}
+.review-progress i.is-current{background:var(--brand)}
+.review-word{font-family:var(--serif);font-size:clamp(38px,6vw,62px);line-height:1;letter-spacing:-.03em;font-weight:600}
+.review-ipa{font-family:var(--mono);font-size:12px;color:var(--ink-3);margin-top:9px}
+.review-meaning{font-size:15px;color:var(--ink-2);margin-top:14px;min-height:24px;transition:filter .25s,opacity .25s}
+.review-meaning.is-hidden{filter:none;opacity:1;color:var(--ink-3);font-size:12px;letter-spacing:.02em;user-select:none}
+.review-ex{font-size:12px;color:var(--ink-3);line-height:1.7;margin-top:8px;max-width:480px;margin-left:auto;margin-right:auto}
+.review-ex.is-hidden{filter:none;opacity:1;font-style:italic}
+.review-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:22px}
+.review-side .card + .card{margin-top:12px}
+.empty{text-align:center;padding:34px 20px}
+.empty svg{width:48px;height:48px;margin:0 auto 10px;color:var(--line-strong)}
+.empty h3{font-family:var(--serif);font-size:22px;font-weight:600;margin-bottom:4px}
+.empty p{font-size:12px;color:var(--ink-3);max-width:320px;margin:0 auto 14px}
+.wrong-list{display:grid;gap:8px}
+.wrong-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper-2)}
+.wrong-row b{font-family:var(--serif);font-size:18px;font-weight:600}
+.wrong-row span{font-size:11px;color:var(--ink-3)}
+.wrong-row .chip{margin-left:auto}
+.pack-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pack{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper-2)}
+.pack h4{font-family:var(--serif);font-size:19px;font-weight:600}
+.pack p{font-size:11px;color:var(--ink-3);margin:4px 0 10px}
+
+/* 成长 */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{padding:8px 13px;font-family:var(--mono);font-size:10px;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.is-active{color:var(--ink);border-bottom-color:var(--brand)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat-tile{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--paper-2)}
+.stat-tile span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:var(--ink-3)}
+.stat-tile b{display:block;font-family:var(--serif);font-size:30px;line-height:1;font-weight:600;margin-top:5px}
+.stat-tile small{display:block;font-size:10px;color:var(--ink-3);margin-top:5px}
+.growth-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:10px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--paper-3)}
+.heat i.l1{background:color-mix(in srgb,var(--brand) 16%,var(--paper-3))}
+.heat i.l2{background:color-mix(in srgb,var(--brand) 34%,var(--paper-3))}
+.heat i.l3{background:color-mix(in srgb,var(--brand) 58%,var(--paper-3))}
+.heat i.l4{background:var(--brand)}
+.heat i.is-today{outline:2px solid var(--ink);outline-offset:1px}
+.heat-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8px;color:var(--ink-3);margin-top:5px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:92px;margin-top:10px}
+.bars i{flex:1;background:var(--paper-4);border-radius:3px 3px 0 0;min-height:3px}
+.bars i.is-hi{background:var(--brand)}
+.timeline{display:grid;gap:0;margin-top:8px}
+.tl-row{display:flex;gap:9px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:11px;color:var(--ink-2)}
+.tl-row:last-child{border-bottom:0}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--leaf);margin-top:5px;flex:none}
+.tl-row time{margin-left:auto;font-family:var(--mono);font-size:8.5px;color:var(--ink-3);white-space:nowrap}
+.badge-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.badge{width:100%;background:var(--paper-2);font-family:inherit;color:inherit}
+.badge{border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--paper-2);text-align:center}
+.badge.is-locked{opacity:.55;filter:grayscale(.6)}
+.badge__medal{width:44px;height:44px;border-radius:50%;margin:0 auto 7px;display:grid;place-items:center;border:1.5px solid var(--ink);background:var(--sun-soft);color:var(--ink)}
+.badge__medal .ico{width:19px;height:19px}
+.badge b{display:block;font-size:11.5px}
+.badge span{display:block;font-size:9.5px;color:var(--ink-3);margin-top:3px;line-height:1.45}
+.badge .progress{height:4px;margin-top:7px}
+.momo-stage{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;align-items:center}
+.momo-stage > svg{width:170px;height:170px;margin:0 auto}
+.stage-track{display:flex;gap:6px;margin:12px 0}
+.stage-step{flex:1;text-align:center;font-family:var(--mono);font-size:8px;color:var(--ink-3)}
+.stage-step i{display:block;height:5px;border-radius:3px;background:var(--paper-3);margin-bottom:5px}
+.stage-step.is-done i{background:var(--leaf)}
+.stage-step.is-current i{background:var(--brand)}
+.stage-step.is-current{color:var(--ink)}
+
+/* 我的 */
+.profile-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.setting{width:100%;background:transparent;font-family:inherit;color:inherit;text-align:left}
+.settings{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:14px;background:var(--paper-2);overflow:hidden}
+.setting{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid var(--line)}
+.setting:last-child{border-bottom:0}
+.setting__ico{width:30px;height:30px;border-radius:9px;background:var(--paper-3);display:grid;place-items:center;color:var(--ink-2);flex:none}
+.setting__body{min-width:0;flex:1}
+.setting__body b{display:block;font-size:12.5px}
+.setting__body span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:1px}
+.switch{width:38px;height:21px;border-radius:999px;border:1px solid var(--line-strong);background:var(--paper-3);position:relative;flex:none;transition:.2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--ink-3);transition:.2s var(--ease)}
+.switch.is-on{background:var(--leaf-soft);border-color:var(--leaf)}
+.switch.is-on::after{left:19px;background:var(--leaf)}
+.goal-seg{display:flex;gap:4px}
+.goal-seg button{padding:4px 8px;border:1px solid var(--line-strong);border-radius:7px;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);background:var(--paper-2)}
+.goal-seg button.is-active{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}
+.danger{color:var(--berry)}
+
+/* 登录 */
+.login{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);min-height:calc(100vh - 79px)}
+.login__hero{position:relative;padding:52px 54px;background:radial-gradient(620px 420px at 80% 0%,color-mix(in srgb,var(--sun) 24%,transparent),transparent 65%),var(--paper);overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.login__hero h1{font-family:var(--serif);font-size:clamp(42px,5.4vw,72px);line-height:.99;letter-spacing:-.035em;font-weight:600;margin:14px 0 16px}
+.login__hero h1 em{font-style:italic;color:var(--brand)}
+.login__hero p{max-width:440px;color:var(--ink-2);font-size:14px;line-height:1.75}
+.login__art{position:absolute;right:-18px;bottom:-10px;width:240px;opacity:.9;pointer-events:none}
+.login__paper{position:relative;z-index:1;margin-top:30px;width:min(360px,86%);background:var(--paper-2);border:1.5px solid var(--ink);border-radius:5px;padding:16px 17px;transform:rotate(-2.4deg);box-shadow:8px 9px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+.login__paper::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(2deg);width:82px;height:18px;background:color-mix(in srgb,var(--sun) 55%,transparent)}
+.login__paper .mono{font-size:8.5px;color:var(--ink-3)}
+.login__paper b{display:block;font-family:var(--serif);font-size:23px;line-height:1.1;margin:8px 0 4px;font-weight:600}
+.login__paper .mini-check{display:flex;gap:6px;align-items:center;font-size:10px;color:var(--ink-2);margin-top:5px}
+.login__paper .mini-check i{width:12px;height:12px;border:1px solid var(--ink);border-radius:3px;display:grid;place-items:center;font-size:7px;font-style:normal}
+.login__paper .mini-check.is-done i{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.login__panel{display:flex;align-items:center;justify-content:center;padding:36px;background:var(--paper-2);border-left:1px solid var(--line)}
+.login-card{width:min(360px,100%)}
+.login-card h2{font-family:var(--serif);font-size:29px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.login-card > p{font-size:12px;color:var(--ink-3);margin:5px 0 20px}
+.field{margin-bottom:11px}
+.field label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--ink-3);margin-bottom:5px}
+.input{width:100%;padding:10px 12px;border:1.5px solid var(--line-strong);border-radius:9px;background:var(--paper);font-size:13px;color:var(--ink)}
+.input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--sun-soft)}
+.form-error{font-size:11px;color:var(--berry);padding:7px 9px;border:1px solid color-mix(in srgb,var(--berry) 30%,var(--line));border-radius:8px;background:var(--berry-soft);margin-bottom:10px}
+.login-alt{text-align:center;font-size:11px;color:var(--ink-3);margin-top:14px}
+.login-alt button{color:var(--brand-deep);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+/* 课堂遮罩 */
+.lesson-layer{position:fixed;inset:0;z-index:120;background:var(--paper);overflow:auto;animation:lessonIn .35s var(--ease)}
+.lesson-layer[hidden]{display:none}
+@keyframes lessonIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lesson{min-height:100%;display:flex;flex-direction:column;max-width:860px;margin:0 auto;padding:18px 22px 30px}
+.lesson-top{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.lesson-close{width:34px;height:34px;border:1px solid var(--line-strong);border-radius:50%;display:grid;place-items:center;color:var(--ink-2);background:var(--paper-2);flex:none}
+.lesson-close:hover{border-color:var(--ink);color:var(--ink)}
+.lesson-prog{display:flex;gap:4px;flex:1}
+.lesson-prog i{height:5px;flex:1;border-radius:3px;background:var(--paper-3)}
+.lesson-prog i.is-done{background:var(--leaf)}
+.lesson-prog i.is-current{background:var(--brand)}
+.lesson-hud{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9px;color:var(--ink-3);white-space:nowrap}
+.lesson-body{flex:1;display:flex;align-items:center;justify-content:center;padding:26px 0}
+.step-card{width:100%;max-width:620px}
+.step-kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--ink-3);display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.step-card h2{font-family:var(--serif);font-size:clamp(28px,4.4vw,40px);line-height:1.18;letter-spacing:-.02em;font-weight:600;margin-bottom:14px}
+.step-card .lede{font-size:13px;color:var(--ink-2);line-height:1.75;max-width:520px}
+.note-box{border:1px solid var(--line-strong);border-radius:14px;padding:18px 20px;background:var(--paper-2);box-shadow:var(--shadow-card)}
+.note-box h3{font-family:var(--serif);font-size:24px;font-weight:600;margin-bottom:7px}
+.note-box p{font-size:12.5px;color:var(--ink-2);line-height:1.8}
+.listen-orb{width:92px;height:92px;border-radius:50%;border:1.5px solid var(--ink);background:var(--sun-soft);display:grid;place-items:center;margin:16px 0 12px;box-shadow:3px 3px 0 var(--ink)}
+.listen-orb .ico{width:30px;height:30px}
+.listen-orb:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.listen-hint{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.write-input{width:100%;padding:13px 14px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--paper-2);font-size:18px;font-family:var(--serif);color:var(--ink);margin-top:12px}
+.write-input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--sun-soft)}
+.lesson-foot{display:flex;align-items:center;gap:9px;padding-top:14px;border-top:1px solid var(--line)}
+.lesson-foot .btn{margin-left:auto}
+.result{max-width:560px;margin:0 auto;text-align:center;padding:20px 0}
+.result .stamp{width:96px;height:96px;font-size:10px;margin:0 auto 20px;animation:stampIn .55s var(--ease)}
+.result h2{font-family:var(--serif);font-size:clamp(32px,5vw,44px);line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.result > p{font-size:13px;color:var(--ink-2);margin:6px 0 18px}
+.result-stars{display:flex;justify-content:center;gap:8px;margin-bottom:18px}
+.result-stars .star{width:38px;height:38px;color:var(--line-strong)}
+.result-stars .star.is-on{color:var(--sun);fill:var(--sun);stroke:var(--ink)}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.result-stat{padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--paper-2)}
+.result-stat b{display:block;font-family:var(--serif);font-size:23px;font-weight:600}
+.result-stat span{display:block;font-family:var(--mono);font-size:8.5px;color:var(--ink-3);margin-top:2px}
+.result-momo{display:flex;align-items:center;gap:11px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--paper-2);margin-bottom:16px}
+.result-momo svg{width:52px;height:52px;flex:none}
+.result-momo b{display:block;font-size:12px}
+.result-momo span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.result-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+
+/* Toast */
+.toast-wrap{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(420px,calc(100vw - 32px))}
+.toast{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--paper-2);color:var(--ink);font-size:11.5px;box-shadow:var(--shadow-pop);animation:toastIn .25s var(--ease);max-width:100%}
+.toast .ico{width:14px;height:14px;flex:none}
+.toast--ok .ico{color:var(--leaf)}
+.toast--no .ico{color:var(--berry)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 响应式 */
+@media (max-width:1080px){
+  .today-layout{grid-template-columns:minmax(0,1fr) 260px;gap:14px}
+  .adv-layout{grid-template-columns:250px minmax(0,1fr)}
+  .review-layout{grid-template-columns:minmax(0,1fr) 260px}
+}
+@media (max-width:900px){
+  .proto__bar{flex-wrap:nowrap;gap:8px;padding:6px 10px;overflow-x:auto}
+  .proto__brandtext{display:none}
+  .proto__screens{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+  .proto__screens::-webkit-scrollbar{display:none}
+  .proto__screens button{white-space:nowrap}
+  .proto__theme{padding:4px 9px;font-size:9px;white-space:nowrap}
+  .toast-wrap{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .stage{padding:0;min-height:100vh}
+  .app{display:block;border-radius:0;border:0;min-height:100vh;box-shadow:none}
+  .rail{
+    position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;min-height:0;
+    flex-direction:row;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    border-right:0;border-top:1px solid var(--line);z-index:70;background:var(--paper-2);
+  }
+  .rail__logo,.rail__foot{display:none}
+  .rail__nav{flex-direction:row;margin:0;gap:2px}
+  .nav-item{flex:1;padding:6px 2px 5px;font-size:9.5px;border-radius:9px}
+  .nav-item .ico{width:19px;height:19px}
+  .nav-item.is-active::before{display:none}
+  .topbar{padding:9px 14px;position:sticky;top:0}
+  .crumb b{font-size:15px}
+  .hud-chip--hide{display:none}
+  .view{padding:16px 14px 92px}
+  .today-layout,.review-layout,.adv-layout{grid-template-columns:1fr}
+  .today-side{position:static;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .today-side .goal-card{grid-column:1/-1}
+  .words-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .growth-grid{grid-template-columns:1fr}
+  .badge-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .profile-grid{grid-template-columns:1fr}
+  .login{grid-template-columns:1fr;min-height:auto}
+  .login__hero{padding:34px 24px 20px;min-height:250px}
+  .login__hero h1{font-size:42px}
+  .login__art{display:none}
+  .login__paper{display:none}
+  .login__panel{border-left:0;border-top:1px solid var(--line);padding:28px 22px 40px}
+  .unit-list{display:flex;gap:6px;overflow-x:auto;padding:6px;scrollbar-width:none}
+  .unit-list::-webkit-scrollbar{display:none}
+  .unit-item{min-width:190px}
+  .unit-item:hover{background:var(--paper-3)}
+  .momo-stage{grid-template-columns:1fr;text-align:center}
+  .momo-stage > svg{margin-bottom:-6px}
+  .tbody-scroll{overflow-x:auto}
+}
+@media (max-width:560px){
+  .proto__hint{display:none}
+  .proto__screens button{padding:5px 8px;font-size:9px}
+  .page-head h1{font-size:31px}
+  .words-grid{grid-template-columns:1fr}
+  .word-card h3{font-size:23px}
+  .quiz-prompt{font-size:21px}
+  .today-side{grid-template-columns:1fr}
+  .unit-head h2{font-size:26px}
+  .lesson{padding:12px 14px 22px}
+  .lesson-hud span:first-child,.lesson-hud span:nth-child(2){display:none}
+  .lesson-body{padding:18px 0}
+  .step-card h2{font-size:27px}
+  .result-stats{grid-template-columns:1fr 1fr}
+  .badge-grid{grid-template-columns:1fr 1fr}
+  .pack-grid{grid-template-columns:1fr}
+  .topbar__hud .hud-chip{display:none}
+  .topbar__hud .hud-avatar{display:grid}
+  .stage{padding:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 22V12"/><path d="M12 12C12 8 9 5 5 5c0 4 3 7 7 7Z"/><path d="M12 12c0-3 2-5 5-5 0 3-2 5-5 5Z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8 8 0 0 1 0 12"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.4 7 .9-5 4.8 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.8 7-.9Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 2-4 2-6 2 1 3 2 3 4 1-2 0-5 0-8Z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 16v4M17 18h4"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="m12 20 9-9-4-4-9 9-2 6Z"/><path d="m14 6 4 4"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="4" height="7" rx="1"/><rect x="18" y="14" width="4" height="7" rx="1"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+</svg>
+
+<div class="proto">
+  <div class="proto__bar">
+    <div class="proto__brand"><b>L</b> <span class="proto__brandtext">LINGUA / V2 PROTOTYPE</span></div>
+    <nav class="proto__screens" aria-label="原型页面">
+      <button type="button" data-screen="login">登录</button>
+      <button type="button" data-screen="today">今日</button>
+      <button type="button" data-screen="adventure">冒险</button>
+      <button type="button" data-screen="review">复习</button>
+      <button type="button" data-screen="growth">成长</button>
+      <button type="button" data-screen="profile">我的</button>
+      <button type="button" data-screen="lesson">课堂</button>
+    </nav>
+    <div class="proto__right">
+      <span class="proto__hint">点击可交互 · 缩小窗口看移动端</span>
+      <button class="proto__theme" id="themeBtn" type="button">夜读</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="app" id="app">
+      <aside class="rail">
+        <a class="rail__logo" href="#today" aria-label="LINGUA 今日">L</a>
+        <nav class="rail__nav" aria-label="主导航">
+          <button class="nav-item" type="button" data-screen="today"><svg class="ico"><use href="#i-sun"/></svg><span>今日</span></button>
+          <button class="nav-item" type="button" data-screen="adventure"><svg class="ico"><use href="#i-route"/></svg><span>冒险</span></button>
+          <button class="nav-item" type="button" data-screen="review"><svg class="ico"><use href="#i-repeat"/></svg><span>复习</span></button>
+          <button class="nav-item" type="button" data-screen="growth"><svg class="ico"><use href="#i-sprout"/></svg><span>成长</span></button>
+          <button class="nav-item" type="button" data-screen="profile"><svg class="ico"><use href="#i-user"/></svg><span>我的</span></button>
+        </nav>
+        <div class="rail__foot">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M50 27 L62 17 L69 30 L58 37 Z" fill="var(--paper)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M62 17 L80 21 L67 28 Z" fill="var(--brand)" stroke="currentColor" stroke-width="2"/><path d="M38 67 L58 37 L86 55 L71 86 L48 81 Z" fill="var(--paper-2)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M58 37 L86 55 L64 62 Z" fill="var(--paper-3)" stroke="currentColor" stroke-width="2"/><path d="M48 81 L25 90 L38 67 Z" fill="var(--sun)" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="26" r="2" fill="currentColor"/></svg>
+          <span>MOMO</span>
+        </div>
+      </aside>
+      <div class="main">
+        <header class="topbar" id="topbar"></header>
+        <main class="view" id="view" tabindex="-1"></main>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lesson-layer" id="lessonLayer" hidden></div>
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script>
+/* ============ 数据 ============ */
+const W = {
+  opportunity:{w:'opportunity',ipa:'/ˌɒpəˈtjuːnəti/',pos:'n.',zh:'机会',ex:'Studying abroad gives you an opportunity to learn a new culture.'},
+  curious:{w:'curious',ipa:'/ˈkjʊəriəs/',pos:'adj.',zh:'好奇的',ex:'She was curious about the little paper bird on the desk.'},
+  improve:{w:'improve',ipa:'/ɪmˈpruːv/',pos:'v.',zh:'改善；提高',ex:'A little practice every day will improve your English.'},
+  journey:{w:'journey',ipa:'/ˈdʒɜːni/',pos:'n.',zh:'旅程',ex:'The journey is long, but the first page is easy.'},
+  market:{w:'market',ipa:'/ˈmɑːkɪt/',pos:'n.',zh:'市场；集市',ex:'The morning market smells of coffee and fresh bread.'},
+  bargain:{w:'bargain',ipa:'/ˈbɑːɡən/',pos:'n.',zh:'便宜货；v. 讨价还价',ex:'She got a good bargain on a second-hand book.'},
+  flavour:{w:'flavour',ipa:'/ˈfleɪvə/',pos:'n.',zh:'味道；风味',ex:'This tea has a light floral flavour.'},
+  receipt:{w:'receipt',ipa:'/rɪˈsiːt/',pos:'n.',zh:'收据',ex:'Keep the receipt in case you need to return it.'},
+  polite:{w:'polite',ipa:'/pəˈlaɪt/',pos:'adj.',zh:'礼貌的',ex:'A polite “please” makes the whole conversation easier.'}
+};
+const TODAY_REVIEW = ['opportunity','curious','improve'];
+const TODAY_NEW = ['market','bargain','flavour','receipt','polite'];
+const REVIEW_QUEUE = ['opportunity','journey','improve','curious','polite','market'];
+const WRONG_WORDS = [
+  {key:'market',count:3,last:'今天 09:12'},
+  {key:'receipt',count:2,last:'昨天 21:40'},
+  {key:'flavour',count:1,last:'12.12'}
+];
+const QUESTIONS = [
+  {id:'q1',type:'choice',label:'看词选义',prompt:'opportunity 的意思是？',sub:'先想一想，再选。',options:['机会','效率','现象','习惯'],answer:0,explain:'opportunity 表示“机会”，常与 get / give 搭配：get an opportunity to do something。'},
+  {id:'q2',type:'reverse',label:'看义选词',prompt:'“提高；改善”对应哪个词？',sub:'注意词性。',options:['improve','increase','rise','grow'],answer:0,explain:'improve 强调“变得更好”，increase 更偏数量增加。'},
+  {id:'q3',type:'usage',label:'例句填空',prompt:'A little practice every day will ___ your English.',sub:'选最自然的一个。',options:['improve','increase','rise','raise'],answer:0,explain:'improve your English 是固定搭配：提高英语水平。'},
+  {id:'q4',type:'choice',label:'看词选义',prompt:'receipt 的意思是？',sub:'它在商店里很常见。',options:['收据','处方','菜单','零钱'],answer:0,explain:'receipt 读作 /rɪˈsiːt/，注意 p 不发音。'},
+  {id:'q5',type:'usage',label:'例句填空',prompt:'She was ___ about the paper bird on the desk.',sub:'她想知道它从哪里来。',options:['curious','polite','bargain','flavour'],answer:0,explain:'be curious about something：对某事感到好奇。'}
+];
+
+const UNITS = [
+  {id:'en-u1',no:'01',code:'A1',title:'启程之地',sub:'THE DEPARTURE',desc:'问候、自我介绍与最初的勇气。把“我不敢开口”留在昨天。',status:'done',lessons:[
+    {id:'en-u1-l1',title:'初次见面',sub:'First Encounters',focus:'词汇',xp:40,stars:3,status:'done'},
+    {id:'en-u1-l2',title:'be 动词咒语',sub:'To Be',focus:'语法',xp:40,stars:2,status:'done'},
+    {id:'en-u1-l3',title:'晨间耳语',sub:'Morning Whispers',focus:'听力',xp:45,stars:3,status:'done'},
+    {id:'en-u1-l4',title:'自我介绍仪式',sub:'About Me',focus:'口语',xp:45,stars:3,status:'done'},
+    {id:'en-u1-l5',title:'启程试炼',sub:'First Trial',focus:'综合',xp:50,stars:2,status:'done'}
+  ]},
+  {id:'en-u2',no:'02',code:'A1',title:'市集奇遇',sub:'THE MARKET',desc:'在漂浮市集里点一杯咖啡，用英语完成第一笔交易。',status:'current',lessons:[
+    {id:'en-u2-l1',title:'食物与饮料',sub:'Food & Drink',focus:'词汇',xp:45,stars:3,status:'done'},
+    {id:'en-u2-l2',title:'一般现在时',sub:'Present Simple',focus:'语法',xp:45,stars:3,status:'done'},
+    {id:'en-u2-l3',title:'点单时刻',sub:'Ordering',focus:'听力',xp:50,stars:0,status:'current'},
+    {id:'en-u2-l4',title:'市集守护者',sub:'Market Keeper',focus:'综合',xp:55,stars:0,status:'locked'}
+  ]},
+  {id:'en-u3',no:'03',code:'A2',title:'旅途关隘',sub:'THE PASS',desc:'问路、坐车、迟到与道歉。把旅行里最容易慌的场景先练一遍。',status:'open',lessons:[
+    {id:'en-u3-l1',title:'旅行装备',sub:'Packing',focus:'词汇',xp:50,stars:0,status:'locked'},
+    {id:'en-u3-l2',title:'过去时之门',sub:'Past Tense',focus:'语法',xp:50,stars:0,status:'locked'},
+    {id:'en-u3-l3',title:'问路对话',sub:'Asking the Way',focus:'口语',xp:55,stars:0,status:'locked'},
+    {id:'en-u3-l4',title:'关隘试炼',sub:'The Pass Trial',focus:'综合',xp:60,stars:0,status:'locked'}
+  ]},
+  {id:'en-u4',no:'04',code:'B1',title:'星辉议会',sub:'THE COUNCIL',desc:'表达观点、同意与不同意。',status:'locked',lessons:[]},
+  {id:'en-u5',no:'05',code:'A1',title:'彩虹学园',sub:'RAINBOW ACADEMY',desc:'用故事复习前三个单元。',status:'locked',lessons:[]}
+];
+
+const LESSON = {
+  unit:'市集奇遇',title:'点单时刻',focus:'听力与句型',xp:50,
+  steps:[
+    {t:'note',kicker:'起点 · NOTE',title:'先听，再开口',body:'在集市点单，不需要长句。记住三个小块：a cup of、how much、please。它们能拼出大多数句子。',chips:['a cup of','how much','please','I would like…']},
+    {t:'choice',kicker:'选择 · CHOICE',prompt:'“I would like a cup of tea.” 更接近哪个意思？',sub:'先看整体语气，不逐词翻译。',options:['我想要一杯茶。','这杯茶多少钱？','我不喜欢茶。','请给我一杯水。'],answer:0,explain:'I would like… 是礼貌的点单说法，比 I want… 更自然。'},
+    {t:'listen',kicker:'听音 · LISTEN',prompt:'听一句，选出你听到的内容。',sub:'可以重播，也可以慢速再听一次。',audio:'How much is this?',options:['How much is this?','How old are you?','How are you today?','Where is the market?'],answer:0,explain:'How much is this? 是问价格最直接的句子。'},
+    {t:'spell',kicker:'拼写 · SPELL',prompt:'咖啡',sub:'听发音，把单词拼出来。',word:'coffee',hint:'c o f f e e · 6 个字母',explain:'coffee 有两个 f，结尾是 ee。'},
+    {t:'choice',kicker:'选择 · CHOICE',prompt:'“___ you like some water?”',sub:'礼貌地询问对方要不要。',options:['Would','Should','Do','Are'],answer:0,explain:'Would you like…? 是礼貌的邀请或询问。'}
+  ]
+};
+
+/* ============ 状态 ============ */
+const state = {
+  screen:'today', theme:'day',
+  todayAnswers:{}, qIndex:0, feedbackQ:null,
+  unitId:'en-u2',
+  reviewTab:'due', reviewIndex:0, reviewKnown:0, reviewAgain:0, reviewRevealed:false,
+  growthTab:'overview', momoGrowth:64,
+  goal:30, reminder:true, sound:true,
+  loginMode:'login', loginEmail:'', loginPassword:'', loginError:'',
+  lesson:null, lessonDone:false
+};
+
+/* ============ 工具 ============ */
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[].slice.call(el.querySelectorAll(s));
+const icon = (n,cls='')=>`<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const momo = (style='')=>`<svg viewBox="0 0 120 120" style="${style}" aria-hidden="true">
+  <ellipse cx="60" cy="104" rx="28" ry="5" fill="rgba(31,28,23,.10)"/>
+  <path d="M50 27 L62 17 L69 30 L58 37 Z" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M62 17 L80 21 L67 28 Z" fill="var(--brand)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M38 67 L58 37 L86 55 L71 86 L48 81 Z" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M58 37 L86 55 L64 62 Z" fill="var(--paper-3)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M48 81 L25 90 L38 67 Z" fill="var(--sun)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="60" cy="26" r="2.2" fill="var(--ink)"/>
+</svg>`;
+const TODAY_LABEL = 'THU · 12.14';
+const WEEK = [
+  {d:'五',on:true},{d:'六',on:true},{d:'日',on:false},{d:'一',on:true},
+  {d:'二',on:true},{d:'三',on:true},{d:'四',on:true,today:true}
+];
+
+function toast(msg,type='ok'){
+  const el=document.createElement('div');
+  el.className='toast toast--'+type;
+  el.innerHTML=(type==='no'?icon('close'):icon('check'))+'<span>'+esc(msg)+'</span>';
+  $('#toastWrap').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(6px)';el.style.transition='.2s';setTimeout(()=>el.remove(),220)},2400);
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){toast('当前环境不支持语音播放','no');return;}
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';u.rate=.88;u.pitch=1;
+    speechSynthesis.speak(u);
+  }catch(e){toast('播放失败，请再试一次','no');}
+}
+function pct(a,b){return Math.round(a/b*100)}
+function ring(percent){
+  const c=339.29, off=c*(1-Math.max(0,Math.min(1,percent)));
+  return `<div class="ring-wrap"><svg viewBox="0 0 132 132"><circle class="ring-bg" cx="66" cy="66" r="54"/><circle class="ring-fg" cx="66" cy="66" r="54" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div class="ring-in"><b>${Math.round(percent*100)}%</b><span>今日目标</span></div></div>`;
+}
+function stars(n,total=3){
+  let s='';
+  for(let i=0;i<total;i++)s+=`<span class="${i<n?'':'off'}">★</span>`;
+  return `<span class="stars">${s}</span>`;
+}
+function answeredCount(){return Object.keys(state.todayAnswers).length}
+function allAnswered(){return answeredCount()===QUESTIONS.length}
+function currentXP(){const base=Math.round(state.goal*.6);return allAnswered()?state.goal:Math.min(state.goal,base||1)}
+function wrongToday(){return QUESTIONS.filter(q=>state.todayAnswers[q.id]&&!state.todayAnswers[q.id].correct)}
+
+/* ============ 顶部与导航 ============ */
+const TITLES = {
+  today:['今日','THU · 12.14 / PAGE 012'],
+  adventure:['冒险','ROUTE 02 / 10 · 市集奇遇'],
+  review:['复习','6 DUE · 3 WRONG'],
+  growth:['成长','WEEK 12 · 5 PAGES'],
+  profile:['我的','SETTINGS'],
+  lesson:['课堂','LESSON · 点单时刻']
+};
+function topbarHTML(screen){
+  const t=TITLES[screen]||TITLES.today;
+  return `<div class="crumb"><b>${t[0]}</b><span>${t[1]}</span></div>
+    <div class="topbar__hud">
+      <span class="hud-chip hud-chip--sun">${icon('flame')} 12 天</span>
+      <span class="hud-chip hud-chip--hide">${icon('target')} ${currentXP()} / ${state.goal} XP</span>
+      <span class="hud-avatar" title="旅者">旅</span>
+    </div>`;
+}
+function navActive(screen){
+  $$('.rail__nav .nav-item').forEach(b=>b.classList.toggle('is-active',b.dataset.screen===screen));
+  $$('.proto__screens button').forEach(b=>b.classList.toggle('is-active',b.dataset.screen===screen));
+}
+function render(){
+  const screen=state.screen;
+  $('#app').classList.toggle('is-bare',screen==='login');
+  $('#topbar').innerHTML=screen==='login'?'':topbarHTML(screen);
+  $('#topbar').style.display=screen==='login'?'none':'';
+  navActive(screen);
+  const map={login:loginHTML,today:todayHTML,adventure:adventureHTML,review:reviewHTML,growth:growthHTML,profile:profileHTML,lesson:()=>''};
+  $('#view').innerHTML=(map[screen]||todayHTML)();
+}
+function go(screen){
+  if(screen==='lesson'){state.screen='lesson';location.hash='lesson';render();startLesson('en-u2','en-u2-l3');return;}
+  state.screen=screen;
+  state.feedbackQ=null;
+  state.reviewRevealed=false;
+  location.hash=screen;
+  render();
+  window.scrollTo({top:0,behavior:'auto'});
+}
+
+/* ============ 登录 ============ */
+function loginHTML(){
+  const isReg=state.loginMode==='register';
+  return `<div class="login">
+    <section class="login__hero">
+      <div class="eyebrow">LINGUA · 日光手账</div>
+      <h1>把英语，<br>学成每天<br><em>想翻开的一页</em>。</h1>
+      <p>每天 10 分钟，3 个旧词、5 个新词，一页写完就收工。答错不会中断，忘了明天再见。</p>
+      <div class="login__paper">
+        <div class="mono">THU · 12.14 / PAGE 012</div>
+        <b>今天只做三件事</b>
+        <div class="mini-check is-done"><i>✓</i>复习 3 个旧词</div>
+        <div class="mini-check is-done"><i>✓</i>认识 5 个新词</div>
+        <div class="mini-check"><i></i>做完 5 道小题</div>
+      </div>
+      <div class="login__art">${momo('width:100%')}</div>
+    </section>
+    <section class="login__panel">
+      <div class="login-card">
+        <h2>${isReg?'先领一页。':'欢迎回来。'}</h2>
+        <p>${isReg?'注册后用邮箱保存进度，换设备也能接着写。':'用邮箱继续你的学习手账。'}</p>
+        ${state.loginError?`<div class="form-error">${esc(state.loginError)}</div>`:''}
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="email">邮箱</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(state.loginEmail)}" />
+          </div>
+          <div class="field">
+            <label for="password">密码</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="${isReg?'new-password':'current-password'}" placeholder="${isReg?'至少 6 位':'输入密码'}" value="${esc(state.loginPassword)}" />
+          </div>
+          <button class="btn btn--primary btn--block" type="submit" data-action="login-submit">${isReg?'创建账号，领一页':'开始今天的这一页'} ${icon('arrow')}</button>
+        </form>
+        <div class="login-alt">
+          ${isReg?'已经有账号？':'第一次来？'}
+          <button type="button" data-action="login-mode">${isReg?'回到登录':'先领一页'}</button>
+        </div>
+        <div class="login-alt" style="margin-top:8px">
+          <button type="button" data-action="login-demo">不等了，直接看看今日页 →</button>
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ============ 今日 ============ */
+function wordCard(key,tag){
+  const w=W[key];
+  return `<article class="word-card">
+    <div class="word-card__top">
+      <span class="chip ${tag==='复习'?'chip--sun':'chip--leaf'}">${tag}</span>
+      <button class="word-card__say" type="button" data-action="speak" data-value="${w.w}" aria-label="朗读 ${w.w}">${icon('volume')}</button>
+    </div>
+    <h3>${w.w}<span>${w.ipa}</span></h3>
+    <div class="word-card__meaning"><em>${w.pos}</em>${w.zh}</div>
+    <div class="word-card__ex">${esc(w.ex)}</div>
+  </article>`;
+}
+function quizHTML(){
+  let idx=state.qIndex;
+  if(idx<QUESTIONS.length && state.todayAnswers[QUESTIONS[idx].id] && state.feedbackQ!==QUESTIONS[idx].id){
+    const next=QUESTIONS.findIndex(q=>!state.todayAnswers[q.id]);
+    idx=next<0?QUESTIONS.length:next;
+    state.qIndex=idx;
+  }
+  if(idx>=QUESTIONS.length){
+    const wrong=wrongToday().length;
+    return `<div class="quiz-card card">
+      <div class="quiz-done">
+        <div class="stamp">TODAY<br>DONE</div>
+        <h3>今天这一页，写完了。</h3>
+        <p>连续第 12 天。${wrong>0?`有 ${wrong} 个词会在明天再见一面。`:'五个小题全对，很稳。'}</p>
+        <div style="display:flex;justify-content:center;gap:7px;flex-wrap:wrap">
+          ${wrong>0?`<button class="btn btn--sm" type="button" data-action="retry-wrong">再练错题</button>`:''}
+          <button class="btn btn--sm btn--primary" type="button" data-action="go-review">去复习页看看</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  const q=QUESTIONS[idx];
+  const ans=state.todayAnswers[q.id];
+  const showFb=state.feedbackQ===q.id&&ans;
+  return `<div class="quiz-card card">
+    <div class="quiz-top">
+      <span class="chip chip--brand">${q.label}</span>
+      <span class="mono muted">${idx+1} / ${QUESTIONS.length}</span>
+      <div class="progress progress--brand"><i style="width:${pct(idx,QUESTIONS.length)}%"></i></div>
+    </div>
+    <div class="quiz-prompt">${esc(q.prompt)}<small>${esc(q.sub||'')}</small></div>
+    <div class="opts">
+      ${q.options.map((o,i)=>{
+        let cls='';
+        if(showFb){
+          if(i===q.answer)cls='is-ok';
+          else if(i===ans.choice)cls='is-no';
+          else cls='is-dim';
+        }
+        return `<button class="opt ${cls}" type="button" ${showFb?'disabled':''} data-action="answer" data-q="${q.id}" data-value="${i}">
+          <span class="opt__key">${String.fromCharCode(65+i)}</span><span>${esc(o)}</span>
+          ${showFb&&i===q.answer?'<span class="opt__mark">正确</span>':''}
+          ${showFb&&i===ans.choice&&i!==q.answer?'<span class="opt__mark">你的选择</span>':''}
+        </button>`;
+      }).join('')}
+    </div>
+    ${showFb?`<div class="feedback ${ans.correct?'feedback--ok':'feedback--no'}">
+      <div><b>${ans.correct?'记住了。这个词归你了。':'没关系，它已经进了你的复习夹。'}</b><p>${esc(q.explain)}</p></div>
+      <button class="btn btn--sm ${ans.correct?'':'btn--primary'}" type="button" data-action="next-q">${idx+1===QUESTIONS.length?'看结果':'下一题'} ${icon('arrow')}</button>
+    </div>`:''}
+  </div>`;
+}
+function todayHTML(){
+  const done=allAnswered();
+  const reviewDone=true,newDone=true;
+  return `<div class="page-head">
+    <div>
+      <div class="eyebrow">${TODAY_LABEL} · PAGE 012</div>
+      <h1>今天只做三件事</h1>
+      <p>先和 3 个旧词打个招呼，再认识 5 个新词。做完这一页，今天就可以收工。</p>
+    </div>
+    <div class="page-head__stamp"><div class="stamp ${done?'':'stamp--sm'}">${done?'TODAY<br>DONE':'DAY<br>012'}</div></div>
+  </div>
+  <div class="today-layout">
+    <div class="today-main">
+      <div class="task-card card">
+        <div class="task-row ${reviewDone?'is-done':''}">
+          <span class="task-box">${reviewDone?'✓':''}</span>
+          <div><div class="task-title">复习 3 个旧词</div><div class="task-desc">opportunity · curious · improve</div></div>
+          <span class="task-row__meta">约 1 分钟</span>
+        </div>
+        <div class="task-row ${newDone?'is-done':''}">
+          <span class="task-box">${newDone?'✓':''}</span>
+          <div><div class="task-title">认识 5 个新词</div><div class="task-desc">market · bargain · flavour · receipt · polite</div></div>
+          <span class="task-row__meta">约 3 分钟</span>
+        </div>
+        <div class="task-row ${done?'is-done':''}">
+          <span class="task-box">${done?'✓':''}</span>
+          <div><div class="task-title">做完 5 道小题</div><div class="task-desc">即时判分，错题自动进复习夹</div></div>
+          <span class="task-row__meta">${answeredCount()} / ${QUESTIONS.length}</span>
+        </div>
+      </div>
+
+      <div class="sec-head"><h2>今天的词</h2><span>3 REVIEW · 5 NEW</span><button class="link" type="button" data-action="speak-all">全部朗读</button></div>
+      <div class="words-grid">
+        ${TODAY_REVIEW.map(k=>wordCard(k,'复习')).join('')}
+        ${TODAY_NEW.map(k=>wordCard(k,'新词')).join('')}
+      </div>
+
+      <div class="sec-head"><h2>五个小题</h2><span>答错也会留下，不扣心</span></div>
+      ${quizHTML()}
+    </div>
+    <aside class="today-side">
+      <div class="card goal-card">
+        ${ring(allAnswered()?1:.6)}
+        <div class="mono muted" style="font-size:9.5px">今日目标 ${currentXP()} / ${state.goal} XP</div>
+        <div class="week">
+          ${WEEK.map(d=>`<div class="week__d ${d.on?'is-on':''} ${d.today?'is-today':''}"><span class="week__dot">${d.on?'✓':''}</span><span>${d.d}</span></div>`).join('')}
+        </div>
+        <div class="small" style="margin-top:9px">连续 ${WEEK.filter(x=>x.on).length+5} 天 · 最长 12 天</div>
+      </div>
+      <div class="card momo-card">
+        ${momo('width:66px;height:66px')}
+        <div class="momo-bubble">今天先把 5 个词收进本子，剩下的交给明天。</div>
+      </div>
+      <div class="card tip-card">
+        <h4>今日建议</h4>
+        <div class="tip-row">${icon('repeat')}<span>先复习 3 个到期词，再学新词。</span></div>
+        <div class="tip-row">${icon('pen')}<span>错题会在明天再出现一次。</span></div>
+        <div class="tip-row">${icon('route')}<span>下一节：市集奇遇 · 点单时刻。</span></div>
+      </div>
+    </aside>
+  </div>`;
+}
+
+/* ============ 冒险 ============ */
+function currentUnit(){
+  return UNITS.find(u=>u.id===state.unitId)||UNITS[1];
+}
+function unitDone(u){return u.lessons.filter(l=>l.status==='done').length}
+function nextLesson(u){
+  return u.lessons.find(l=>l.status==='current')||u.lessons.find(l=>l.status==='locked')||u.lessons[0];
+}
+function adventureHTML(){
+  const unit=currentUnit();
+  const done=unitDone(unit);
+  const total=unit.lessons.length;
+  return `<div class="page-head">
+    <div>
+      <div class="eyebrow">ROUTE · ${unit.no} / 10</div>
+      <h1>选一条路线，今天走一小段。</h1>
+      <p>同单元内顺序解锁，跨单元可以自由选。走完一节，地图上就会留下一个印章。</p>
+    </div>
+    <div class="page-head__stamp"><div class="stamp stamp--sm">${done}/${total||'—'}<br>STAMPS</div></div>
+  </div>
+  <div class="adv-layout">
+    <aside class="unit-list card">
+      ${UNITS.map(u=>{
+        const d=unitDone(u);
+        const locked=u.status==='locked';
+        return `<button class="unit-item ${u.id===unit.id?'is-active':''} ${u.status==='done'?'is-done':''} ${locked?'is-locked':''}" type="button" data-action="select-unit" data-value="${u.id}">
+          <span class="unit-no">${u.status==='done'?icon('check'):u.no}</span>
+          <span class="unit-meta">
+            <b>${u.title}</b>
+            <span>${u.code} · ${u.lessons.length?d+' / '+u.lessons.length:'未开放'}</span>
+            ${u.lessons.length?`<span class="progress"><i style="width:${pct(d,u.lessons.length)}%"></i></span>`:''}
+          </span>
+          ${locked?icon('lock'):''}
+        </button>`;
+      }).join('')}
+    </aside>
+    <section>
+      <div class="card">
+        <div class="unit-head">
+          <div style="flex:1;min-width:200px">
+            <span class="chip chip--sun">${unit.code} · ${unit.sub}</span>
+            <h2 style="margin-top:8px">${unit.title}</h2>
+            <p>${unit.desc}</p>
+            <div class="unit-stats">
+              <div class="unit-stat"><b>${done}/${total||0}</b><span>已完成</span></div>
+              <div class="unit-stat"><b>${unit.lessons.reduce((s,l)=>s+l.stars,0)}</b><span>星星</span></div>
+              <div class="unit-stat"><b>${unit.lessons.reduce((s,l)=>s+l.xp,0)}</b><span>可获 XP</span></div>
+            </div>
+          </div>
+          <button class="btn btn--primary" type="button" data-action="continue-unit" data-value="${unit.id}">${unit.status==='locked'?'尚未解锁':unit.status==='done'?'重读这一单元':'从下一节继续'} ${icon('arrow')}</button>
+        </div>
+        ${unit.lessons.length?`<div class="lesson-list">
+          ${unit.lessons.map((l,i)=>{
+            const locked=l.status==='locked';
+            return `<button class="lesson-row ${l.status==='done'?'is-done':''} ${l.status==='current'?'is-current':''} ${locked?'is-locked':''}" type="button" data-action="start-lesson" data-id="${l.id}" data-status="${l.status}">
+              <span class="lesson-idx">${String(i+1).padStart(2,'0')}</span>
+              <span class="lesson-disc">${l.status==='done'?icon('check'):locked?icon('lock'):icon('play')}</span>
+              <span class="lesson-info"><b>${l.title}</b><span>${l.sub} · ${l.focus} · ${l.xp} XP</span></span>
+              <span class="lesson-right">${l.status==='done'?stars(l.stars):locked?'<span class="chip">锁定</span>':'<span class="chip chip--brand">进行中</span>'}</span>
+            </button>`;
+          }).join('')}
+        </div>`:`<div class="empty" style="padding:26px 10px">${icon('lock')}<h3>这一站还在修路</h3><p>第四章会随 V4 内容一起开放。先去把市集走完。</p></div>`}
+        <div class="sec-head" style="margin:16px 0 2px"><h2 style="font-size:16px">整条路线</h2><span>5 STATIONS</span></div>
+        <div class="route-map">
+          ${UNITS.map(u=>`<button class="route-stop ${u.status==='done'?'is-done':u.id===unit.id?'is-current':u.status==='locked'?'is-locked':''}" type="button" data-action="select-unit" data-value="${u.id}">
+            <span class="route-dot">${u.status==='done'?icon('check'):u.no}</span>
+            <span class="route-name">${u.title}</span>
+          </button>`).join('')}
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ============ 复习 ============ */
+function reviewDueHTML(){
+  const total=REVIEW_QUEUE.length;
+  if(state.reviewIndex>=total){
+    return `<div class="card review-card">
+      <div class="empty" style="padding:10px">
+        <div class="stamp" style="margin:0 auto 16px">ALL<br>DONE</div>
+        <h3>今天的复习做完了。</h3>
+        <p>记住了 ${state.reviewKnown} 个，另有 ${state.reviewAgain} 个会在明天再见。下一次到期是明天 09:00。</p>
+        <div style="display:flex;justify-content:center;gap:7px;flex-wrap:wrap">
+          <button class="btn btn--sm btn--primary" type="button" data-action="go-today">回到今日</button>
+          <button class="btn btn--sm" type="button" data-action="review-restart">再看一轮</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  const w=W[REVIEW_QUEUE[state.reviewIndex]];
+  return `<div class="card review-card">
+    <div class="review-progress">
+      ${REVIEW_QUEUE.map((_,i)=>`<i class="${i<state.reviewIndex?'is-done':i===state.reviewIndex?'is-current':''}"></i>`).join('')}
+    </div>
+    <div class="mono muted" style="font-size:9px">${state.reviewIndex+1} / ${total} · 到期复习</div>
+    <div class="review-word">${w.w}</div>
+    <div class="review-ipa">${w.ipa} · ${w.pos}</div>
+    <div class="review-meaning ${state.reviewRevealed?'':'is-hidden'}">${state.reviewRevealed?w.zh:'先在心里想一想，再点“看释义”。'}</div>
+    <div class="review-ex ${state.reviewRevealed?'':'is-hidden'}">${state.reviewRevealed?esc(w.ex):'例句会在看释义后出现。'}</div>
+    <div class="review-actions">
+      <button class="btn btn--sm btn--ghost" type="button" data-action="speak" data-value="${w.w}">${icon('volume')} 发音</button>
+      ${state.reviewRevealed?'':`<button class="btn btn--sm" type="button" data-action="review-reveal">看释义</button>`}
+      <button class="btn btn--sm btn--primary" type="button" data-action="review-known">${icon('check')} 记住了</button>
+      <button class="btn btn--sm" type="button" data-action="review-again">再见一次</button>
+    </div>
+  </div>`;
+}
+function reviewWrongHTML(){
+  return `<div class="card" style="padding:18px">
+    <div class="sec-head" style="margin-top:0"><h2>最近 7 天的错词</h2><span>3 WORDS</span></div>
+    <div class="wrong-list">
+      ${WRONG_WORDS.map(x=>{
+        const w=W[x.key];
+        return `<div class="wrong-row">
+          <div><b>${w.w}</b><span> ${w.ipa} · ${w.zh}</span></div>
+          <span class="chip chip--berry">错 ${x.count} 次</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn btn--sm btn--primary" type="button" data-action="practice-wrong">只练这 3 个</button>
+      <button class="btn btn--sm btn--ghost" type="button" data-action="go-review-due">回到到期队列</button>
+    </div>
+    <p class="small" style="margin-top:10px">错词来自 attempts 的真实答题记录；同一词 7 天内错 3 次以上会优先出现。</p>
+  </div>`;
+}
+function reviewPacksHTML(){
+  return `<div class="card" style="padding:18px">
+    <div class="sec-head" style="margin-top:0"><h2>主题词包</h2><span>V4 · 内容准备中</span></div>
+    <div class="pack-grid">
+      <div class="pack">
+        <span class="chip">词根 · spect</span>
+        <h4 style="margin-top:8px">看见与观察</h4>
+        <p>inspect · respect · spectator · perspective</p>
+        <button class="btn btn--sm" type="button" data-action="pack-locked">V4 开放</button>
+      </div>
+      <div class="pack">
+        <span class="chip">场景 · 咖啡馆</span>
+        <h4 style="margin-top:8px">点单与结账</h4>
+        <p>order · receipt · refill · takeaway</p>
+        <button class="btn btn--sm" type="button" data-action="pack-locked">V4 开放</button>
+      </div>
+    </div>
+    <p class="small" style="margin-top:12px">词包不混进每日任务，避免打乱 SRS 节奏。</p>
+  </div>`;
+}
+function reviewHTML(){
+  return `<div class="page-head">
+    <div>
+      <div class="eyebrow">REVIEW · 6 DUE</div>
+      <h1>不是重新背，是再见一面。</h1>
+      <p>今天有 6 个词想见你。想起来就点“记住了”，想不起来就让它明天再来。</p>
+    </div>
+    <div class="page-head__stamp"><div class="stamp stamp--sm">SRS<br>DAY 12</div></div>
+  </div>
+  <div class="review-layout">
+    <div>
+      <div class="seg" style="margin-bottom:12px">
+        <button type="button" class="${state.reviewTab==='due'?'is-active':''}" data-action="review-tab" data-value="due">到期 6</button>
+        <button type="button" class="${state.reviewTab==='wrong'?'is-active':''}" data-action="review-tab" data-value="wrong">错词 3</button>
+        <button type="button" class="${state.reviewTab==='packs'?'is-active':''}" data-action="review-tab" data-value="packs">词包</button>
+      </div>
+      ${state.reviewTab==='due'?reviewDueHTML():state.reviewTab==='wrong'?reviewWrongHTML():reviewPacksHTML()}
+    </div>
+    <aside class="review-side">
+      <div class="card">
+        <h4 style="margin-bottom:8px">今天的状态</h4>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;padding:5px 0;border-bottom:1px dashed var(--line)"><span class="muted">到期</span><b>6</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;padding:5px 0;border-bottom:1px dashed var(--line)"><span class="muted">已记住</span><b>${state.reviewKnown}</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;padding:5px 0"><span class="muted">再见一次</span><b>${state.reviewAgain}</b></div>
+        <div class="progress" style="margin-top:10px"><i style="width:${pct(state.reviewIndex,REVIEW_QUEUE.length)}%"></i></div>
+      </div>
+      <div class="card">
+        <h4 style="margin-bottom:6px">为什么是这些词</h4>
+        <p class="small">按 word_progress 的下次到期时间排序。答错的词会缩短间隔，答对的词会拉长间隔。没有“无穷无尽”的队列。</p>
+      </div>
+      <div class="card">
+        <div class="momo-card">${momo('width:52px;height:52px')}<div class="momo-bubble" style="font-size:10.5px">忘了也没关系，明天我再来提醒你。</div></div>
+      </div>
+    </aside>
+  </div>`;
+}
+
+/* ============ 成长 ============ */
+const BADGES = [
+  {name:'第一页',desc:'完成第一节课',on:true,prog:100,icon:'book'},
+  {name:'七日火焰',desc:'连续学习 7 天',on:true,prog:100,icon:'flame'},
+  {name:'十四天',desc:'连续学习 14 天',on:false,prog:86,icon:'calendar'},
+  {name:'百词斩',desc:'掌握 100 个词',on:false,prog:34,icon:'target'},
+  {name:'复习守时',desc:'完成 30 次复习',on:true,prog:100,icon:'repeat'},
+  {name:'拼写正确',desc:'连续 10 个拼写正确',on:true,prog:100,icon:'pen'},
+  {name:'听力耳朵',desc:'完成 20 道听音题',on:false,prog:40,icon:'headphones'},
+  {name:'星星收集',desc:'获得 20 颗课程星',on:true,prog:100,icon:'star'},
+  {name:'单元通关',desc:'完成一个完整单元',on:true,prog:100,icon:'route'},
+  {name:'口语开口',desc:'跟读练习 10 次',on:false,prog:0,icon:'mic'},
+  {name:'夜读者',desc:'在夜读模式学习 5 次',on:false,prog:0,icon:'moon'},
+  {name:'分享者',desc:'分享今日页 3 次',on:false,prog:0,icon:'share'}
+];
+function growthOverviewHTML(){
+  const heat=[0,1,2,3,1,4,2,0,2,3,1,4,3,2];
+  const bars=[30,55,20,70,45,80,62,38,75,50,88,66,42,72];
+  return `<div class="stat-grid">
+    <div class="stat-tile"><span>连续学习</span><b>12</b><small>天 · 最长 12 天</small></div>
+    <div class="stat-tile"><span>本周经验</span><b>186</b><small>XP · 比上周多 24</small></div>
+    <div class="stat-tile"><span>掌握词汇</span><b>34</b><small>个 · 本周 +9</small></div>
+    <div class="stat-tile"><span>本周正确率</span><b>86%</b><small>38 / 44 题</small></div>
+  </div>
+  <div class="growth-grid">
+    <div class="card">
+      <div class="sec-head" style="margin-top:0"><h2>最近 14 天</h2><span>每天一点点</span></div>
+      <div class="heat">
+        ${heat.map((v,i)=>`<i class="l${v} ${i===heat.length-1?'is-today':''}" title="第 ${i+1} 天"></i>`).join('')}
+      </div>
+      <div class="heat-labels"><span>12.01</span><span>12.07</span><span>12.14</span></div>
+      <p class="small" style="margin-top:10px">颜色越深，当天完成的题目越多。今天已点亮。</p>
+    </div>
+    <div class="card">
+      <div class="sec-head" style="margin-top:0"><h2>每日经验</h2><span>XP</span></div>
+      <div class="bars">
+        ${bars.map((v,i)=>`<i class="${v>75?'is-hi':''}" style="height:${v}%" title="${v} XP"></i>`).join('')}
+      </div>
+      <p class="small" style="margin-top:10px">本周 186 XP，主要来自课程与复习。</p>
+    </div>
+  </div>
+  <div class="growth-grid">
+    <div class="card">
+      <div class="sec-head" style="margin-top:0"><h2>最近足迹</h2><span>3 EVENTS</span></div>
+      <div class="timeline">
+        <div class="tl-row"><span class="tl-dot"></span><span>完成「市集奇遇 · 食物与饮料」，获得 3 颗星</span><time>今天 09:12</time></div>
+        <div class="tl-row"><span class="tl-dot" style="background:var(--brand)"></span><span>复习 6 个到期词，记住了 5 个</span><time>昨天 21:40</time></div>
+        <div class="tl-row"><span class="tl-dot" style="background:var(--sun)"></span><span>连续学习第 11 天</span><time>12.13</time></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>本周小结</h4>
+      <p class="small">你翻开了 5 页，认识了 23 个新词，复习了 41 次。最稳的是“看词选义”，最需要再练的是“听音”。</p>
+      <button class="btn btn--sm" type="button" data-action="share" style="margin-top:10px">${icon('share')} 生成分享卡</button>
+    </div>
+  </div>`;
+}
+function growthBadgesHTML(){
+  return `<div class="badge-grid">
+    ${BADGES.map(b=>`<button class="badge ${b.on?'':'is-locked'}" type="button" data-action="badge" data-value="${esc(b.name)}" data-on="${b.on}">
+      <span class="badge__medal">${icon(b.icon)}</span>
+      <b>${b.name}</b>
+      <span>${b.on?'已解锁':b.desc}</span>
+      ${b.on?'':`<span class="progress"><i style="width:${b.prog}%"></i></span>`}
+    </button>`).join('')}
+  </div>
+  <p class="small" style="margin-top:12px">只保留能被真实行为验证的徽章；社区、夜间点赞等无法验证的成就已删除。</p>`;
+}
+function growthMomoHTML(){
+  const g=state.momoGrowth;
+  const stage=g>=80?3:g>=40?2:1;
+  return `<div class="card">
+    <div class="momo-stage">
+      ${momo('width:170px;height:170px')}
+      <div>
+        <span class="chip chip--sun">纸灵 · ${stage===1?'纸雏':stage===2?'纸雀':'纸灵'}</span>
+        <h2 style="font-family:var(--serif);font-size:30px;font-weight:600;margin:8px 0 4px">Momo 又亮了一点。</h2>
+        <p class="small">它不饿、不掉心情。你完成课程、连续学习、复习到期词，它就会长一阶。</p>
+        <div class="stage-track">
+          ${['纸雏','纸雀','纸灵'].map((s,i)=>`<div class="stage-step ${stage>i+1?'is-done':stage===i+1?'is-current':''}"><i></i>${s}</div>`).join('')}
+        </div>
+        <div class="progress"><i style="width:${g}%;background:var(--brand)"></i></div>
+        <div class="mono muted" style="font-size:9px;margin-top:5px">成长值 ${g} / 100</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn--sm btn--primary" type="button" data-action="feed">收下今天的星果</button>
+          <button class="btn btn--sm" type="button" data-action="pet">摸摸它</button>
+          <button class="btn btn--sm btn--ghost" type="button" data-action="share">${icon('share')} 分享</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function growthHTML(){
+  return `<div class="page-head">
+    <div>
+      <div class="eyebrow">GROWTH · WEEK 12</div>
+      <h1>你把英语，慢慢写成了自己的样子。</h1>
+      <p>这里只展示能被真实记录算出来的东西。没有雷达图，也没有假排行榜。</p>
+    </div>
+    <div class="page-head__stamp"><div class="stamp stamp--sm">WEEK<br>12</div></div>
+  </div>
+  <div class="tabs">
+    <button type="button" class="${state.growthTab==='overview'?'is-active':''}" data-action="growth-tab" data-value="overview">概览</button>
+    <button type="button" class="${state.growthTab==='badges'?'is-active':''}" data-action="growth-tab" data-value="badges">徽章 6 / 12</button>
+    <button type="button" class="${state.growthTab==='momo'?'is-active':''}" data-action="growth-tab" data-value="momo">纸灵</button>
+  </div>
+  ${state.growthTab==='overview'?growthOverviewHTML():state.growthTab==='badges'?growthBadgesHTML():growthMomoHTML()}`;
+}
+
+/* ============ 我的 ============ */
+function profileHTML(){
+  return `<div class="page-head">
+    <div>
+      <div class="eyebrow">PROFILE · SETTINGS</div>
+      <h1>把学习调成你的节奏。</h1>
+      <p>目标、提醒、外观与数据都在这里。改动即时保存，不需要再点一次“保存”。</p>
+    </div>
+    <div class="page-head__stamp"><div class="stamp stamp--sm">DAY<br>012</div></div>
+  </div>
+  <div class="profile-grid" id="profileGrid">
+    <div>
+      <div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <span class="hud-avatar" style="width:46px;height:46px;font-size:18px">旅</span>
+        <div style="flex:1">
+          <b style="font-size:14px">traveler@lingua.app</b>
+          <div class="small">2026 年 11 月加入 · 连续 12 天</div>
+        </div>
+        <span class="chip chip--leaf">已同步</span>
+      </div>
+      <div class="settings">
+        <div class="setting">
+          <span class="setting__ico">${icon('target')}</span>
+          <div class="setting__body"><b>每日目标</b><span>每天 ${state.goal} 分钟，预计 18 XP</span></div>
+          <div class="goal-seg">
+            ${[10,20,30,50].map(n=>`<button type="button" class="${state.goal===n?'is-active':''}" data-action="set-goal" data-value="${n}">${n}</button>`).join('')}
+          </div>
+        </div>
+        <div class="setting">
+          <span class="setting__ico">${icon('bell')}</span>
+          <div class="setting__body"><b>学习提醒</b><span>每天 ${state.reminder?'20:00 提醒一次':'未开启'}</span></div>
+          <button class="switch ${state.reminder?'is-on':''}" type="button" role="switch" aria-checked="${state.reminder}" data-action="toggle-reminder" aria-label="学习提醒"></button>
+        </div>
+        <div class="setting">
+          <span class="setting__ico">${icon('volume')}</span>
+          <div class="setting__body"><b>发音与音效</b><span>${state.sound?'开启':'关闭'}</span></div>
+          <button class="switch ${state.sound?'is-on':''}" type="button" role="switch" aria-checked="${state.sound}" data-action="toggle-sound" aria-label="发音与音效"></button>
+        </div>
+        <div class="setting">
+          <span class="setting__ico">${icon('sun')}</span>
+          <div class="setting__body"><b>外观</b><span>${state.theme==='day'?'日光':'夜读'}模式</span></div>
+          <div class="goal-seg">
+            <button type="button" class="${state.theme==='day'?'is-active':''}" data-action="theme-set" data-value="day">日光</button>
+            <button type="button" class="${state.theme==='night'?'is-active':''}" data-action="theme-set" data-value="night">夜读</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="settings" style="margin-bottom:12px">
+        <button class="setting" type="button" data-action="export" style="text-align:left">
+          <span class="setting__ico">${icon('download')}</span>
+          <span class="setting__body"><b>导出学习数据</b><span>JSON · 含课程与答题记录</span></span>
+          ${icon('chevron')}
+        </button>
+        <button class="setting" type="button" data-action="install" style="text-align:left">
+          <span class="setting__ico">${icon('spark')}</span>
+          <span class="setting__body"><b>安装到桌面</b><span>像 App 一样打开，弱网也能看今日</span></span>
+          ${icon('chevron')}
+        </button>
+        <button class="setting" type="button" data-action="toast-share" style="text-align:left">
+          <span class="setting__ico">${icon('share')}</span>
+          <span class="setting__body"><b>分享今日页</b><span>只含日期、连续天数与三个词</span></span>
+          ${icon('chevron')}
+        </button>
+      </div>
+      <div class="settings">
+        <button class="setting" type="button" data-action="logout" style="text-align:left">
+          <span class="setting__ico">${icon('arrow-left')}</span>
+          <span class="setting__body"><b>退出登录</b><span>下次回来，进度还在</span></span>
+        </button>
+        <button class="setting danger" type="button" data-action="delete-account" style="text-align:left">
+          <span class="setting__ico" style="color:var(--berry)">${icon('close')}</span>
+          <span class="setting__body"><b>删除账号</b><span>清空账号与全部学习记录，无法恢复</span></span>
+        </button>
+      </div>
+      <p class="small" style="margin-top:10px">这是原型：导出、安装与删除不会真的执行。</p>
+    </div>
+  </div>`;
+}
+
+/* ============ 课堂 ============ */
+function startLesson(unitId,lessonId){
+  const unit=UNITS.find(u=>u.id===unitId);
+  const meta=unit&&unit.lessons.find(l=>l.id===lessonId);
+  state.screen='lesson';
+  state.lesson={
+    unitId,lessonId,
+    unitTitle:unit?unit.title:LESSON.unit,
+    title:meta?meta.title:LESSON.title,
+    idx:0,correct:0,mistakes:[],answered:false,last:null,input:'',done:false
+  };
+  location.hash='lesson';
+  render();
+  renderLesson();
+}
+function closeLesson(){
+  $('#lessonLayer').hidden=true;
+  state.lesson=null;
+  state.screen='today';
+  location.hash='today';
+  render();
+  window.scrollTo({top:0,behavior:'auto'});
+}
+function lessonHeader(L){
+  return `<div class="lesson-top">
+    <button class="lesson-close" type="button" data-action="lesson-exit" aria-label="退出课堂">${icon('close')}</button>
+    <div class="lesson-prog">
+      ${LESSON.steps.map((_,i)=>`<i class="${L.done||i<L.idx?'is-done':i===L.idx?'is-current':''}"></i>`).join('')}
+    </div>
+    <div class="lesson-hud"><span>${L.unitTitle} · ${L.title}</span><span>·</span><span>答对 ${L.correct}</span><span>·</span><span>错题 ${L.mistakes.length}</span></div>
+  </div>`;
+}
+function lessonFeedback(L,s){
+  if(!L.answered)return '';
+  return `<div class="feedback ${L.last.correct?'feedback--ok':'feedback--no'}">
+    <div><b>${L.last.correct?'记住了。这个词归你了。':'先记下，等会儿再见它一次。'}</b><p>${esc(s.explain||'')}</p></div>
+  </div>`;
+}
+function renderLesson(){
+  const layer=$('#lessonLayer');
+  const L=state.lesson;
+  if(!L){layer.hidden=true;return;}
+  layer.hidden=false;
+  if(L.done){
+    const gradable=LESSON.steps.filter(s=>s.t!=='note').length;
+    const wrong=Math.max(0,gradable-L.correct);
+    const starN=L.correct>=gradable?3:L.correct>=Math.ceil(gradable*.6)?2:1;
+    const xp=Math.max(20,50-wrong*8);
+    layer.innerHTML=`<div class="lesson">${lessonHeader(L)}
+      <div class="lesson-body"><div class="result">
+        <div class="stamp">LESSON<br>DONE</div>
+        <h2>这一页写完了。</h2>
+        <p>${starN===3?'稳。今天的五个词都归你了。':starN===2?'不错，错的词会在明天再见一次。':'慢一点也没关系，这一页已经写完了。'}</p>
+        <div class="result-stars">
+          ${[0,1,2].map(i=>`<svg class="ico star ${i<starN?'is-on':''}" aria-hidden="true"><use href="#i-star"/></svg>`).join('')}
+        </div>
+        <div class="result-stats">
+          <div class="result-stat"><b>${L.correct}/${gradable}</b><span>答对</span></div>
+          <div class="result-stat"><b>+${xp}</b><span>XP</span></div>
+          <div class="result-stat"><b>${wrong}</b><span>错题</span></div>
+        </div>
+        <div class="result-momo">${momo('width:52px;height:52px')}<div><b>Momo 又亮了一点。</b><span>${wrong>0?'错题已放进复习夹，明天再见。':'它把今天这一页夹进了你的本子。'}</span></div></div>
+        <div class="result-actions">
+          <button class="btn btn--primary" type="button" data-action="lesson-exit">回到今日 ${icon('arrow')}</button>
+          ${wrong>0?`<button class="btn" type="button" data-action="lesson-retry">再练一遍</button>`:''}
+        </div>
+      </div></div>
+    </div>`;
+    return;
+  }
+  const s=LESSON.steps[L.idx];
+  let body='';
+  if(s.t==='note'){
+    body=`<div class="step-card">
+      <div class="step-kicker">${s.kicker}</div>
+      <div class="note-box"><h3>${s.title}</h3><p>${s.body}</p></div>
+      ${s.chips?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${s.chips.map(c=>`<span class="chip chip--sun">${c}</span>`).join('')}</div>`:''}
+    </div>`;
+  }else{
+    const isSpell=s.t==='spell';
+    body=`<div class="step-card">
+      <div class="step-kicker">${s.kicker}</div>
+      <h2>${s.prompt}</h2>
+      <p class="lede">${s.sub||''}</p>
+      ${s.t==='listen'?`<button class="listen-orb" type="button" data-action="lesson-play" data-value="${esc(s.audio)}" aria-label="播放句子">${icon('volume')}</button>
+        <div class="listen-hint">点击播放 · 可以重复听</div>`:''}
+      ${isSpell?`<div style="margin-top:14px">
+        <input class="write-input" id="spellInput" value="${esc(L.input)}" placeholder="在这里拼写" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <div class="small" style="margin-top:6px">提示：${s.hint}</div>
+      </div>`:`<div class="opts" style="margin-top:12px">
+        ${s.options.map((o,i)=>{
+          let cls='';
+          if(L.answered){
+            if(i===s.answer)cls='is-ok';
+            else if(i===L.last.choice)cls='is-no';
+            else cls='is-dim';
+          }
+          return `<button class="opt ${cls}" type="button" ${L.answered?'disabled':''} data-action="lesson-answer" data-value="${i}">
+            <span class="opt__key">${String.fromCharCode(65+i)}</span><span>${esc(o)}</span>
+            ${L.answered&&i===s.answer?'<span class="opt__mark">正确</span>':''}
+            ${L.answered&&i===L.last.choice&&i!==s.answer?'<span class="opt__mark">你的选择</span>':''}
+          </button>`;
+        }).join('')}
+      </div>`}
+      ${lessonFeedback(L,s)}
+    </div>`;
+  }
+  const canNext=s.t==='note'||L.answered;
+  layer.innerHTML=`<div class="lesson">${lessonHeader(L)}
+    <div class="lesson-body">${body}</div>
+    <div class="lesson-foot">
+      <span class="small">${s.t==='note'?'不用记笔记，先跟上节奏。':L.answered?'反馈只出现一次，继续往下走。':'答错不会扣心，也不会中断。'}</span>
+      ${s.t==='spell'&&!L.answered
+        ?`<button class="btn btn--primary" type="button" data-action="lesson-check">检查拼写 ${icon('arrow')}</button>`
+        :canNext?`<button class="btn btn--primary" type="button" data-action="lesson-next">${L.idx===LESSON.steps.length-1?'看结果':'继续'} ${icon('arrow')}</button>`:''}
+    </div>
+  </div>`;
+  if(s.t==='spell'&&!L.answered){setTimeout(()=>{const i=$('#spellInput');if(i)i.focus()},80);}
+}
+
+/* ============ 主题 ============ */
+function setTheme(t){
+  state.theme=t;
+  document.documentElement.setAttribute('data-theme',t);
+  const b=$('#themeBtn');
+  if(b)b.textContent=t==='night'?'日光':'夜读';
+  try{localStorage.setItem('lingua-proto-theme',t)}catch(e){}
+  if(state.screen==='profile')render();
+}
+
+/* ============ 事件 ============ */
+document.addEventListener('click',function(e){
+  const screenBtn=e.target.closest('[data-screen]');
+  if(screenBtn){go(screenBtn.dataset.screen);return;}
+  const btn=e.target.closest('[data-action]');
+  if(!btn)return;
+  const action=btn.dataset.action;
+  const v=btn.dataset.value;
+  switch(action){
+    case 'speak': speak(v); break;
+    case 'speak-all': speak('opportunity, curious, improve, market, bargain, flavour, receipt, polite'); break;
+    case 'answer': {
+      const q=QUESTIONS.find(x=>x.id===btn.dataset.q);
+      if(!q||state.todayAnswers[q.id])break;
+      const i=Number(v);
+      state.todayAnswers[q.id]={choice:i,correct:i===q.answer};
+      state.feedbackQ=q.id;
+      render();
+      break;
+    }
+    case 'next-q':
+      state.feedbackQ=null;
+      state.qIndex=Math.min(state.qIndex+1,QUESTIONS.length);
+      render();
+      break;
+    case 'retry-wrong': {
+      Object.keys(state.todayAnswers).forEach(k=>{if(!state.todayAnswers[k].correct)delete state.todayAnswers[k]});
+      state.qIndex=QUESTIONS.findIndex(q=>!state.todayAnswers[q.id]);
+      if(state.qIndex<0)state.qIndex=0;
+      state.feedbackQ=null;
+      render();
+      toast('只重练错题，其他题保留。');
+      break;
+    }
+    case 'go-review': go('review'); break;
+    case 'go-today': go('today'); break;
+    case 'select-unit': state.unitId=v; render(); break;
+    case 'continue-unit': {
+      const u=UNITS.find(x=>x.id===v);
+      if(!u)break;
+      if(u.status==='locked'){toast('这一站还在修路。','no');break;}
+      if(u.status==='done'){toast('重读功能在 V2 开放。','no');break;}
+      const l=nextLesson(u);
+      if(!l||l.status==='locked'){toast('这一单元的内容还在路上。','no');break;}
+      startLesson(u.id,l.id);
+      break;
+    }
+    case 'start-lesson': {
+      if(btn.dataset.status==='locked'){toast('先走完上一节，路就通了。','no');break;}
+      if(btn.dataset.status==='done'){toast('重读会在 V2 开放，先继续当前这一节。','no');break;}
+      const unit=UNITS.find(x=>x.id===state.unitId);
+      startLesson(state.unitId,btn.dataset.id||(unit?nextLesson(unit).id:'en-u2-l3'));
+      break;
+    }
+    case 'review-tab': state.reviewTab=v; state.reviewRevealed=false; render(); break;
+    case 'review-reveal': state.reviewRevealed=true; render(); break;
+    case 'review-known': state.reviewKnown++; state.reviewIndex++; state.reviewRevealed=false; render(); toast('记住了。下次会隔得久一点。'); break;
+    case 'review-again': state.reviewAgain++; state.reviewIndex++; state.reviewRevealed=false; render(); toast('好，明天再聊一次。'); break;
+    case 'review-restart': state.reviewIndex=0; state.reviewKnown=0; state.reviewAgain=0; state.reviewRevealed=false; render(); break;
+    case 'go-review-due': state.reviewTab='due'; render(); break;
+    case 'practice-wrong': toast('错词练习队列已准备（原型不展开逐词流程）。'); break;
+    case 'pack-locked': toast('词包会随 V4 内容一起开放。','no'); break;
+    case 'growth-tab': state.growthTab=v; render(); break;
+    case 'badge': toast(btn.dataset.on==='true'?`「${v}」已解锁。`:`「${v}」还没解锁，继续积累。`,btn.dataset.on==='true'?'ok':'no'); break;
+    case 'feed':
+      state.momoGrowth=Math.min(100,state.momoGrowth+3);
+      render();
+      toast('Momo 收下了今天的星果。');
+      break;
+    case 'pet': toast('Momo 蹭了蹭你的手指。'); break;
+    case 'share':
+    case 'toast-share': toast('分享卡已生成：连续 12 天 · 3 个词（原型）。'); break;
+    case 'set-goal': state.goal=Number(v); render(); toast(`每日目标已改为 ${v} 分钟。`); break;
+    case 'toggle-reminder': state.reminder=!state.reminder; render(); toast(state.reminder?'已开启提醒，每天 20:00。':'已关闭提醒。'); break;
+    case 'toggle-sound': state.sound=!state.sound; render(); toast(state.sound?'已开启发音与音效。':'已关闭发音与音效。'); break;
+    case 'theme-set': setTheme(v); break;
+    case 'export': toast('导出任务已创建（原型不下载文件）。'); break;
+    case 'install': toast('已提示安装到桌面（原型）。'); break;
+    case 'delete-account': toast('原型不执行删除；正式版需要二次确认。','no'); break;
+    case 'logout': state.screen='login'; location.hash='login'; render(); toast('已退出。进度还在。'); break;
+    case 'login-mode': state.loginMode=state.loginMode==='login'?'register':'login'; state.loginError=''; render(); break;
+    case 'login-demo': state.screen='today'; location.hash='today'; render(); toast('欢迎，旅人。'); break;
+    case 'lesson-exit': closeLesson(); break;
+    case 'lesson-retry': startLesson(state.lesson.unitId,state.lesson.lessonId); break;
+    case 'lesson-play': speak(v); break;
+    case 'lesson-answer': {
+      const L=state.lesson;
+      const s=LESSON.steps[L.idx];
+      if(!L||L.answered)break;
+      const i=Number(v);
+      L.answered=true;
+      L.last={choice:i,correct:i===s.answer};
+      if(i===s.answer)L.correct++;else L.mistakes.push(L.idx);
+      renderLesson();
+      break;
+    }
+    case 'lesson-check': {
+      const L=state.lesson;
+      const s=LESSON.steps[L.idx];
+      if(!L||L.answered)break;
+      const val=(L.input||'').trim().toLowerCase();
+      const ok=val===s.word;
+      L.answered=true;
+      L.last={choice:0,correct:ok};
+      if(ok)L.correct++;else L.mistakes.push(L.idx);
+      renderLesson();
+      break;
+    }
+    case 'lesson-next': {
+      const L=state.lesson;
+      if(!L)break;
+      if(L.idx>=LESSON.steps.length-1){
+        L.done=true;
+      }else{
+        L.idx++;L.answered=false;L.last=null;L.input='';
+      }
+      renderLesson();
+      break;
+    }
+  }
+});
+
+document.addEventListener('input',function(e){
+  if(e.target.id==='email')state.loginEmail=e.target.value;
+  if(e.target.id==='password')state.loginPassword=e.target.value;
+  if(e.target.id==='spellInput'&&state.lesson)state.lesson.input=e.target.value;
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&state.screen==='lesson'){closeLesson();return;}
+  if(e.target.id==='spellInput'&&e.key==='Enter'&&state.lesson&&!state.lesson.answered){
+    e.preventDefault();
+    const L=state.lesson, s=LESSON.steps[L.idx];
+    const ok=(L.input||'').trim().toLowerCase()===s.word;
+    L.answered=true;L.last={choice:0,correct:ok};
+    if(ok)L.correct++;else L.mistakes.push(L.idx);
+    renderLesson();
+  }
+});
+document.addEventListener('submit',function(e){
+  if(e.target.id!=='loginForm')return;
+  e.preventDefault();
+  const email=(($('#email')&&$('#email').value)||state.loginEmail||'').trim();
+  const pw=($('#password')&&$('#password').value)||state.loginPassword||'';
+  state.loginEmail=email;state.loginPassword=pw;
+  if(!email.includes('@')||!email.includes('.')){
+    state.loginError='邮箱格式看起来不太对，再检查一下。';
+    render();
+    return;
+  }
+  if(pw.length<6){
+    state.loginError='密码至少 6 位。再试一次。';
+    render();
+    return;
+  }
+  state.loginError='';
+  state.screen='today';
+  location.hash='today';
+  render();
+  toast(state.loginMode==='register'?'账号已建好，先写今天这一页。':'欢迎回来，旅人。');
+});
+
+window.addEventListener('hashchange',function(){
+  const s=location.hash.replace('#','');
+  if(s==='lesson'&&state.screen!=='lesson'){startLesson('en-u2','en-u2-l3');return;}
+  if(state.screen==='lesson'&&s!=='lesson'){$('#lessonLayer').hidden=true;state.lesson=null;}
+  if(['today','adventure','review','growth','profile','login'].includes(s)&&s!==state.screen){
+    state.screen=s;state.feedbackQ=null;render();window.scrollTo({top:0,behavior:'auto'});
+  }
+});
+
+/* ============ 初始化 ============ */
+(function init(){
+  let saved='day';
+  try{saved=localStorage.getItem('lingua-proto-theme')||'day'}catch(e){}
+  setTheme(saved);
+  $('#themeBtn').addEventListener('click',function(){
+    setTheme(state.theme==='day'?'night':'day');
+  });
+  const h=location.hash.replace('#','');
+  if(h==='lesson'){
+    state.screen='today';render();startLesson('en-u2','en-u2-l3');
+  }else{
+    state.screen=['today','adventure','review','growth','profile','login'].includes(h)?h:'today';
+    render();
+  }
+})();
+
+
+
+</script>
+</body>
+</html>

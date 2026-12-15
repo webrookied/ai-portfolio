@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 import { Momo } from "@/components/journal/Momo";
 
 /**
  * (app) 路由组的错误边界：库或密钥异常时不再落到 Next 默认错误页，
- * 给出「今日任务没取到」和就地重试（reset 只重渲染当前路由段）。
+ * 给出「今日任务没取到」和就地重试。
+ * 重试必须同时 reset()（清掉错误边界）和 router.refresh()（重新发 RSC 请求），
+ * 只 reset() 不会重新取数，页面看起来「点了没反应」。
  */
 export default function AppError({
   error,
@@ -15,9 +18,19 @@ export default function AppError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+
   useEffect(() => {
     console.error("[app] 今日任务渲染失败", error);
   }, [error]);
+
+  const handleRetry = (): void => {
+    startTransition(() => {
+      router.refresh();
+      reset();
+    });
+  };
 
   return (
     <section className="journal-error-page" role="alert">
@@ -30,9 +43,10 @@ export default function AppError({
       <button
         type="button"
         className="journal-btn journal-btn--citrus"
-        onClick={() => reset()}
+        onClick={handleRetry}
+        disabled={pending}
       >
-        重试
+        {pending ? "重试中…" : "重试"}
       </button>
     </section>
   );

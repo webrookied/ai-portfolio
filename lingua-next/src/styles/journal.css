@@ -728,16 +728,64 @@ body {
 
 .journal-progress__row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
+.journal-progress__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
 .journal-progress__row b {
   font-size: 14px;
+}
+
+/* 「查看今日结算」：答完后才出现的用户主动入口 */
+.journal-jump {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--journal-ink);
+  border-radius: 4px;
+  background: var(--journal-highlight);
+  color: var(--journal-ink);
+  font-family: var(--journal-sans);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 2px 2px 0 var(--journal-ink);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.journal-jump:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--journal-ink);
+}
+
+.journal-jump:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.journal-jump:focus-visible {
+  outline: 2px dashed var(--journal-citrus);
+  outline-offset: 3px;
+}
+
+/* 锚点预留吸顶栏高度，定位后卡片标题不会被顶栏压住 */
+.journal-complete-anchor {
+  scroll-margin-top: 96px;
 }
 
 .journal-progress__bar {
@@ -1864,8 +1912,8 @@ body {
   }
 
   .journal-rail__mark {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 
   .journal-rail__mark span {
@@ -1988,7 +2036,9 @@ body {
   }
 
   .journal-momo-strip .journal-chip {
-    display: none;
+    height: 22px;
+    padding: 0 7px;
+    font-size: 9px;
   }
 
   .journal-auth__headline {

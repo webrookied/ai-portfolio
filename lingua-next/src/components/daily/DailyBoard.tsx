@@ -201,6 +201,12 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
 
   // 提交后把焦点留在题目卡内：选项按钮随即禁用，不接管的话焦点会掉到 body
   const quizRefs = useRef(new Map<string, HTMLElement>());
+  // 结算入口：只在答完后出现，由用户点击触发定位，不做自动滚动，
+  // 避免刚答完最后一题就把解析滚出视野
+  const completeRef = useRef<HTMLDivElement>(null);
+  const scrollToComplete = useCallback((): void => {
+    completeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   const momoLine = useMemo(() => {
     if (total === 0) return "今天没有排到卡片，明天再来翻一页。";
@@ -377,9 +383,21 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
       <div className="journal-progress">
         <div className="journal-progress__row">
           <span>今日进度</span>
-          <b className="journal-num">
-            {answeredCount} / {total}
-          </b>
+          <div className="journal-progress__meta">
+            <b className="journal-num">
+              {answeredCount} / {total}
+            </b>
+            {finished ? (
+              <button
+                type="button"
+                className="journal-jump"
+                onClick={scrollToComplete}
+                aria-controls="journal-complete"
+              >
+                查看今日结算
+              </button>
+            ) : null}
+          </div>
         </div>
         <div
           className="journal-progress__bar"
@@ -577,19 +595,25 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
       </div>
 
       {finished ? (
-        <CompletionCard
-          taskDate={snapshot.taskDate}
-          tz={snapshot.tz}
-          total={total}
-          correctCount={correctCount}
-          accuracy={accuracy}
-          points={points}
-          openedDays={snapshot.openedDays}
-          reviewCount={reviewWords.length}
-          freshCount={freshWords.length}
-          shareState={shareState}
-          onShare={handleShareClick}
-        />
+        <div
+          className="journal-complete-anchor"
+          id="journal-complete"
+          ref={completeRef}
+        >
+          <CompletionCard
+            taskDate={snapshot.taskDate}
+            tz={snapshot.tz}
+            total={total}
+            correctCount={correctCount}
+            accuracy={accuracy}
+            points={points}
+            openedDays={snapshot.openedDays}
+            reviewCount={reviewWords.length}
+            freshCount={freshWords.length}
+            shareState={shareState}
+            onShare={handleShareClick}
+          />
+        </div>
       ) : null}
     </section>
   );

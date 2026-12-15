@@ -6,9 +6,9 @@
 | 代码基线 | 分支 `feat/v3-growth-profile` @ `2fc0a38958a75cfa7c6e64f478cac41ed5e4edb7`（V3 验收 88/88 通过） |
 | 版本 | V4.0.0（本轮只出需求与验收，不改代码） |
 | 数据层依据 | `lingua-next/db/schema.sql`（唯一依据，本版原则上不改） |
-| 状态 | 待评审；阻塞项见 §4 Q1、Q2 |
+| 状态 | **已定稿**：Q1 选方案 B（仅扩 `attempts.question_type`，3→4 值）、Q2 不做 `listen`（留 V4.1）；待开发排期 |
 
-本版做两件事：**把「设计里已有、lingua-next 还没实现」的题型补齐到可交付范围**，以及**把已能用的 Web 应用变成可安装、可离线、发版可更新的 PWA**，并把移动端在 390px 宽度与安全区上收口。两者都不动 SRS 公式、不动鉴权、不动表结构（唯一例外是 Q1 的枚举扩展，需要你确认）。
+本版做两件事：**把「设计里已有、lingua-next 还没实现」的题型补齐到可交付范围**，以及**把已能用的 Web 应用变成可安装、可离线、发版可更新的 PWA**，并把移动端在 390px 宽度与安全区上收口。两者都不动 SRS 公式、不动鉴权、不动表结构（唯一例外是 Q1 已确认的枚举扩展）。
 
 ---
 
@@ -59,7 +59,7 @@
 
 | 项 | 原因 |
 | --- | --- |
-| `listen`（听音选义） | 无音频资产，只能依赖浏览器 `SpeechSynthesis`（旧版 `ui.js:278`）；设备/离线可用性不可保证，音频内容无法做确定性验收。见 Q2。 |
+| `listen`（听音选义） | 无音频资产，只能依赖浏览器 `SpeechSynthesis`（旧版 `ui.js:278`）；设备/离线可用性不可保证，音频内容无法做确定性验收。Q2 已定：留 V4.1。 |
 | `dictation`（听写句子） | 整句答案与「一个词一条 SRS」无法对应；且同样依赖 TTS。 |
 | `build`（词块连句） | 需要词块切分数据，`vocab` 表没有；多 token 判分规则要新定一套。 |
 | `match`（配对） | 一步覆盖 N 个词，破坏「一词一日一题一记录」不变式。 |
@@ -69,7 +69,7 @@
 | 推送通知、后台同步、File Handling | 与本版目标无关。 |
 | 冒险 / 课堂 / 社区等旧页面迁移 | 不在本版。 |
 | 改 SRS 公式、改 `record_attempt` 逻辑、改鉴权（`proxy.ts` / RLS） | 硬约束。 |
-| 修改 `db/schema.sql` | 原则上不改；`attempts.question_type` 枚举若需扩展，先按 Q1 确认。 |
+| 修改 `db/schema.sql` | 仅允许 Q1 已定的一处扩展：`attempts.question_type` 的 CHECK 与 `record_attempt` 白名单各加 `spell`（3→4 值）。不改列、不改索引、不改唯一约束、不改 SRS 分支；其它表结构改动一律不做。 |
 
 ### 1.4 题型清单与判分规则
 
@@ -81,7 +81,7 @@
 | `reverse` 看义选词 | 设计资料无独立工厂，V1 新增 | 已实现（`srs.ts:147`） | 保留，判分不变 |
 | `usage` 例句填空 | 设计资料无独立工厂，V1 新增 | 已实现（`srs.ts:162`） | 保留，判分不变 |
 | `spell` 拼写 | `data.js:78` `W()`；`lesson.js:165-179` 拼写页 | **未实现** | **本版新增** |
-| `listen` 听音选义 | `data.js:50` `LI()`；`lesson.js:120-127` | 未实现 | 条件纳入，待 Q2 决定（默认不做） |
+| `listen` 听音选义 | `data.js:50` `LI()`；`lesson.js:120-127` | 未实现 | 不做（Q2 已定：留 V4.1） |
 | `dictation` 听写句子 | `data.js:81` `D()` | 未实现 | 不做 |
 | `build` 词块连句 | `data.js:60` `B()` | 未实现 | 不做 |
 | `match` 配对 | `data.js:69` `M()` | 未实现 | 不做 |
@@ -100,7 +100,7 @@
 | 判分口径 | 选项文本 === `answer` | 选项文本 === `answer` | 选项文本 === `answer` | 归一化后全等，见 §1.4.3 |
 | 反馈 | 正确项高亮 + 你的选择 + `explain` | 同左 | 同左 | 输入框标对/错 + 「正确写法：`{word}`」+ `explain`；输入框随即禁用 |
 | 墨点 | 对 +10 / 错 +3（`DailyBoard.tsx:29-30`） | 同左 | 同左 | 同左 |
-| 落库 `question_type` | `choice` | `reverse` | `usage` | `spell`（方案 B）或复用 `reverse`（方案 A），见 Q1 |
+| 落库 `question_type` | `choice` | `reverse` | `usage` | `spell`（Q1 已定方案 B：枚举扩到 4 值，其余三类值不变） |
 | SRS | 调 `record_attempt`，间隔由 DB 决定 | 同左 | 同左 | 同左，**不新增任何间隔规则** |
 | 降级条件 | 无 | 无 | 例句不含整词时降级为 `choice`（`srs.ts:123-125`） | 无（`word` / `meaning` 都是 NOT NULL，永远出得出来） |
 
@@ -260,10 +260,10 @@ value.toLowerCase()
 | `src/components/daily/DailyBoard.tsx` | 按 `question.type === "spell"` 渲染 `SpellAnswer`；选项区仅在 `options.length > 0` 时渲染；离线时禁用提交 |
 | `src/server/srs.ts` | `QUESTION_TYPES` 增加 `spell`；`buildQuiz` 支持 `lockedTypes`（兼容规则）与拼写题字段 |
 | `src/lib/daily.types.ts` | `QuizQuestion` 增加作答方式（`mode: "options" \| "text"`）与提示字段；`QUESTION_TYPE_LABEL` 增加「看义拼写」 |
-| `src/lib/database.types.ts` | `QuestionType` 联合类型增加 `spell`（**仅方案 B**） |
+| `src/lib/database.types.ts` | `QuestionType` 联合类型增加 `spell`，与库侧四值枚举保持一致 |
 | `src/styles/journal.css` | 拼写输入样式、提示条/安装卡/离线条、顶部与左右安全区 |
 | `src/proxy.ts` | matcher 排除 `manifest.webmanifest`、`offline.html` |
-| `lingua-next/db/schema.sql` | **仅方案 B**：`attempts.question_type` 的 CHECK 与 `record_attempt` 白名单各加一个值 |
+| `lingua-next/db/schema.sql` | 按 Q1 已定方案 B：`attempts.question_type` 的 CHECK 与 `record_attempt` 白名单各加 `spell`（3→4 值）；不改列、索引、唯一约束与 SRS 分支 |
 
 **明确不改**：`record_attempt` 的间隔分支（`schema.sql:424-436`）、`get_daily_task` 挑词规则、RLS 策略、`proxy.ts` 鉴权逻辑、任何列/索引。
 
@@ -300,13 +300,15 @@ value.toLowerCase()
 
 ### B. 兼容与回归
 
+> Q1 已定方案 B；原方案 A（`spell` 复用 `reverse` 落库）已否决、不再执行，其原验收项已改为枚举迁移检查（V4-C4）。
+
 | 编号 | 验收操作 | 期望（可判定） |
 | --- | --- | --- |
 | V4-C1 | B 账号当天上午用 V3 答了 3 题（`choice/reverse/usage` 各一），下午部署 V4 后回到今日页 | 这 3 道题的题型与答案状态**保持不变**（仍是已答、仍显示原题型标签），不可重答；其余未答词按 4 类轮转 |
 | V4-C2 | 检查当天 `attempts` 行数与 `word_progress` | 每个词当天最多 1 条 attempt；`times_seen` 增量 = 当天首答次数，无同词重复推进 |
-| V4-C3 | B 账号打开复习页 → 错词本，查看历史错词（V3 时期产生） | 题型标签正常显示为三类之一，不出现 `undefined`、不报错、不空白 |
-| V4-C4 | 方案 A：答一道 `spell` 后查 `attempts.question_type` | 值为 `reverse`（复用），`spell` 不出现在库中；错词本题型标签显示「看义选词」，并在需求文档中登记为已知偏差 |
-| V4-C5 | 方案 B：答一道 `spell` 后查 `attempts.question_type`；再手工尝试写入非法值 | 值为 `spell`；历史三类值仍合法；`record_attempt` 对非法值仍抛 `22023`；CHECK 约束同时放行四类、拒绝其它 |
+| V4-C3 | B 账号打开复习页 → 错词本，查看 V3 时期产生的历史错词，并混入一道 `spell` 答错 | 四类题型标签均有中文名（看词选义 / 看义选词 / 例句填空 / 看义拼写），不出现 `undefined`、不报错、不空白 |
+| V4-C4 | 在测试库连续执行两次扩枚举脚本；再执行回滚脚本（CHECK 恢复三值并清掉 `spell` 流水） | 两次执行均无报错（幂等）；回滚后三值仍可用、写 `spell` 被拒；重跑扩枚举脚本可恢复四值 |
+| V4-C5 | 答一道 `spell` 后查 `attempts.question_type`；再手工尝试写入非法值 | 值为 `spell`；历史三类值仍合法可写；`record_attempt` 对非法值仍抛 `22023`；CHECK 放行四类、拒绝其它 |
 | V4-C6 | SRS 间隔回归（用四个词分别验证） | 答错 → 次日 00:00；首答对 → +2 天；连续两次答对 → `mastered` +3 天；`mastered` 再答对 → +30 天。**与 V3 完全一致，不因新增题型改变** |
 | V4-C7 | 成长页：答题数、正确率、成长值、每日题数 | 仍按「题」计数；每日答题上限不变（≤8）；`spell` 与其它题型等权计入 |
 | V4-C8 | 打开天数、`completed` 标记、结算卡出现时机 | 与 V3 一致：仅今日页计打开天数；所有词都答过至少一题才置 `completed` |
@@ -364,7 +366,7 @@ value.toLowerCase()
 | V4-R10 | 访问不存在的路径 | 显示 404 页，可回到今日手账 |
 | V4-R11 | 双击同一选项 / 网络重放同一请求 | 只计一次墨点与一次 `times_seen`；第二次返回 `recorded=false` 并回填首次结果 |
 
-**通过标准**：共 60 条（A 组 14 / B 组 9 / C 组 16 / D 组 10 / E 组 11），需逐条通过；C 组与 D 组中任何一条失败即视为 PWA 部分未完成（不允许「基本能用」口径）。方案 A/B 分支只影响 V4-C4 / V4-C5 两条，二者按 Q1 结论二选一执行。
+**通过标准**：共 60 条（A 组 14 / B 组 9 / C 组 16 / D 组 10 / E 组 11），需逐条通过；C 组与 D 组中任何一条失败即视为 PWA 部分未完成（不允许「基本能用」口径）。全部条目按 **Q1 已定方案 B**（题型 3→4、落库四值）与 **Q2 已定不做 `listen`** 的口径执行；原 A 方案（复用 `reverse` 落库）相关条目已删除。
 
 ---
 
@@ -372,7 +374,7 @@ value.toLowerCase()
 
 | 层 | 影响面 | 说明 |
 | --- | --- | --- |
-| 数据层 | 极小（仅 Q1 若选方案 B） | 不改列/索引/RLS/SRS；方案 A 完全零改表 |
+| 数据层 | 小（Q1 已定 B） | 只扩 `attempts.question_type` 的两个枚举位置（CHECK + `record_attempt` 白名单）；不改列/索引/唯一约束/RLS/SRS |
 | 服务端 | 中 | `srs.ts` 出题与类型轮转 + 兼容锁定；其余服务不涉及 |
 | 客户端 | 中 | 今日页新增输入型作答区；PWA 三件套（注册/安装/离线提示） |
 | 样式 | 中 | 拼写输入 + 三类提示条 + 顶部/左右安全区 |
@@ -382,21 +384,23 @@ value.toLowerCase()
 
 ## 4. 待确认问题
 
-> 按阻塞程度排序。Q1、Q2 未定前，`spell` 的落库方式与题型总数无法冻结。
+> 按阻塞程度排序。**Q1、Q2 已定**（见下，2026-12-15），不再阻塞开发；Q3–Q8 为不阻塞的确认项，按建议执行即可。
 
-### Q1 【阻塞 · 唯一可能改表的项】`attempts.question_type` 是否扩展为 4 个值？
+### Q1 【已定 · 2026-12-15】`attempts.question_type` 扩展为 4 个值 → **采用方案 B**
 
-- 现状：`db/schema.sql:175` 的 CHECK 与 `schema.sql:387-390` 的 RPC 白名单都硬编码 `('choice','reverse','usage')`。
-- **方案 A（零改表）**：`spell` 落库复用 `reverse`。改动只在应用层一个映射常量。代价：错词本题型标签与真实题型不符；将来做「题型维度统计」需回溯映射。
-- **方案 B（扩枚举，推荐）**：`drop constraint attempts_question_type_check` → 重建为 4 值；`record_attempt` 白名单同步加 1 个值。**不改列、不改索引、不改唯一约束、不改 SRS 分支**，历史三类记录全部继续合法，回滚只需改回枚举。执行需在 Supabase SQL Editor 跑一次，并同步更新 `schema.sql` 文本。
-- 影响评估：方案 B 的风险面 = 一次 CHECK 约束重建（无数据重写）；方案 A 的风险面 = 长期语义失真 + 未来迁移成本。
-- 需要你决定：**选 A 还是 B**。若选 B，请授权本轮修改 `db/schema.sql` 的两处枚举（仅这两处）。
+- 决定：**方案 B**。只扩 `attempts.question_type` 的枚举：现有三值 + `spell`（4 值）。**不改列、不改索引、不改唯一约束、不改 SRS 分支。**
+- 落点两处（只有这两处）：`db/schema.sql:175` 的 CHECK 与 `schema.sql:387-390` 的 `record_attempt` 白名单。
+- 执行方式：`drop constraint if exists attempts_question_type_check` → 重建为 4 值；同步更新 `schema.sql` 文本，保证「文件即真实结构」。需在 Supabase SQL Editor 执行一次，脚本必须幂等（重复执行不报错），并提供回滚脚本（恢复三值 + 清掉 `spell` 流水），对应验收 V4-C4。
+- 兼容：历史三类记录全部继续合法，无需回填、无数据重写；`record_attempt` 对非法值仍抛 `22023`。
+- ~~方案 A（`spell` 复用 `reverse` 落库）~~：**已否决，不再执行**。该方案会让错词本题型标签失真，并为将来题型维度统计留下回溯成本。
+- 连带改动：`src/lib/database.types.ts` 的 `QuestionType` 联合类型同步加 `spell`；`QUESTION_TYPE_LABEL` 加「看义拼写」。
 
-### Q2 【阻塞】`listen`（听音选义）是否纳入 V4？
+### Q2 【已定 · 2026-12-15】`listen`（听音选义）不纳入 V4 → **留到 V4.1**
 
-- 依赖：无音频资产，只能用浏览器 `SpeechSynthesis`（旧版 `ui.js:278`）。iOS 静音开关、无英文 voice 的设备、部分离线场景都不可用；音频内容本身也无法做确定性断言。
-- 建议：**不纳入 V4**，留到 V4.1；V4 的「完整题型」定义为 4 类（`choice/reverse/usage/spell`），剔除清单为 6 类（`listen/dictation/build/match/speak/read`），逐类理由见 §1.4.1 与 §1.3。
-- 若纳入：需增加「出题前探测 TTS 可用性、不可用降级 `choice`」的实现与 4 条验收项，题型总数变 5。
+- 决定：**V4 不做 `listen`**。V4 的题型范围为 4 类：`choice / reverse / usage / spell`。
+- 理由：无音频资产，只能依赖浏览器 `SpeechSynthesis`（旧版 `ui.js:278`）；iOS 静音开关、无英文 voice 的设备、部分离线场景不可用，且音频内容无法做确定性验收。
+- 剔除清单（6 类）：`listen / dictation / build / match / speak / read`，逐类理由见 §1.3 与 §1.4.1。
+- V4.1 前置条件（留档，不在本版）：出题前探测 TTS 可用性、不可用时降级 `choice`，并补 4 条音频相关验收项；届时题型总数变 5。
 
 ### Q3 判分位置是否保持在客户端？
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { DailyBoard } from "@/components/daily/DailyBoard";
+import { Momo } from "@/components/journal/Momo";
 import { readTimezone } from "@/lib/timezone";
 import { getCurrentUserId } from "@/server/auth-service";
 import { loadDaily } from "@/server/daily-service";
@@ -28,8 +29,12 @@ export default async function DailyPage() {
     // 首帧时区未知：绝不建任务，否则任务会落在 UTC 日期上（见 readTimezone 注释）。
     // (app)/layout 里的 TimeZoneSync 写好 cookie 后会 router.refresh()，届时正常取数。
     return (
-      <div className="empty">
-        <p>正在校准本地时间…</p>
+      <div className="journal-daily">
+        <div className="journal-loading">
+          <Momo className="journal-loading__art" />
+          <p>正在校准本地时间…</p>
+          <small>今日任务按你所在时区的日期生成。</small>
+        </div>
       </div>
     );
   }

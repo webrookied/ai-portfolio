@@ -6,15 +6,16 @@ import Link from "next/link";
  */
 export default function NotFound() {
   return (
-    <main className="view">
-      <section className="daily-block">
-        <header className="sec-head">
-          <h1 className="sec-head__title">页面不存在</h1>
-          <p className="sec-head__sub">地址可能写错了，或者这一版还没迁过来。</p>
-        </header>
-        <div className="empty-note">
-          <Link className="chip chip--violet" href="/daily">
-            回到今日任务
+    <main className="journal-view">
+      <section className="journal-daily">
+        <div className="journal-empty-card">
+          <p className="journal-kicker">404 · LOST PAGE</p>
+          <h1 className="journal-section-title">
+            这一页<span className="journal-hl">被撕掉了</span>
+          </h1>
+          <p className="journal-section-sub">地址可能写错了，或者这一版还没迁过来。</p>
+          <Link className="journal-btn journal-btn--ink" href="/daily">
+            回到今日手账
           </Link>
         </div>
       </section>

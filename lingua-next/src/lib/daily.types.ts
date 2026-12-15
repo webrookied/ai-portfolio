@@ -33,6 +33,11 @@ export interface DailySnapshot {
   taskDate: string;
   tz: string;
   completed: boolean;
+  /**
+   * 累计「打开天数」：本人 daily_task 记录数（一人一天一条）。
+   * 只按累计天数统计，不做连续天数判定，中断不回退。
+   */
+  openedDays: number;
   words: DailyWordView[];
   questions: QuizQuestion[];
   /** key -> 是否答对；未作答的题不出现在表中 */
@@ -42,6 +47,11 @@ export interface DailySnapshot {
 export interface SubmitAnswerResult {
   recorded: boolean;
   questionKey: string;
+  /**
+   * 该题在库中的对错结果：重复提交（recorded=false）时回读首次作答，
+   * 前端用它锁定选项并展示反馈，避免「点了没反应」。
+   */
+  correct: boolean;
   status: ReviewStatus;
   timesSeen: number;
   nextReviewAt: string;

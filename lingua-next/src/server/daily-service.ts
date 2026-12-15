@@ -78,15 +78,17 @@ export async function loadDaily(input: LoadDailyInput): Promise<DailySnapshot> {
       taskDate: typedTask.task_date,
       tz: typedTask.tz,
       completed: typedTask.completed,
+      openedDays: await fetchOpenedDays(supabase),
       words: [],
       questions: [],
       answered: {},
     };
   }
 
-  const [rows, attempts] = await Promise.all([
+  const [rows, attempts, openedDays] = await Promise.all([
     fetchWordsInOrder(supabase, wordIds),
     fetchAnswered(supabase, typedTask.task_date),
+    fetchOpenedDays(supabase),
   ]);
 
   // 复习词的边界由数据库记录：word_ids 的前 review_count 个来自复习查询，其余是新词。
@@ -106,6 +108,7 @@ export async function loadDaily(input: LoadDailyInput): Promise<DailySnapshot> {
     taskDate: typedTask.task_date,
     tz: typedTask.tz,
     completed: typedTask.completed,
+    openedDays,
     words: rows.map((row) => ({
       id: row.id,
       word: row.word,
@@ -176,8 +179,27 @@ async function fetchAnswered(
 }
 
 /**
+ * 累计打开天数 = 本人的 daily_task 行数（unique(user_id, task_date) 保证一人一天一条）。
+ * 只读聚合，不新增表/列；RLS 会自动把范围收窄到本人。
+ * 语义是「累计打开」，不做连续天数与中断惩罚。
+ */
+async function fetchOpenedDays(
+  supabase: Awaited<ReturnType<typeof createSupabaseClient>>,
+): Promise<number> {
+  const { count, error } = await supabase
+    .from("daily_task")
+    .select("id", { count: "exact", head: true });
+
+  if (error !== null) {
+    throw new DatabaseError(`读取打开天数失败：${error.message}`, error);
+  }
+  return count ?? 0;
+}
+
+/**
  * 提交一次答题：写流水与改复习状态由 record_attempt() 在一条 RPC 内原子完成。
- * 重复提交幂等（recorded=false），界面据 recorded 决定是否计入今日进度。
+ * 重复提交幂等（recorded=false），此时回读首次作答的对错一并返回，
+ * 前端据此锁定选项并给出反馈，不会出现「点了没反应」。
  */
 export async function submitAnswer(
   input: SubmitAnswerInput,
@@ -201,12 +223,35 @@ export async function submitAnswer(
     throw new DatabaseError("提交答题失败：数据库未返回结果");
   }
 
+  let correct = parsed.correct;
+  if (!data.recorded) {
+    // 重复提交：以库里首次作答的结果为准（不采信本次点击）
+    const { data: stored, error: storedError } = await supabase
+      .from("attempts")
+      .select("is_correct")
+      .eq("word_id", parsed.wordId)
+      .eq("task_date", data.task_date)
+      .eq("question_type", parsed.type)
+      .maybeSingle();
+
+    if (storedError !== null) {
+      throw new DatabaseError(
+        `读取已答记录失败：${storedError.message}`,
+        storedError,
+      );
+    }
+    if (stored !== null) {
+      correct = stored.is_correct;
+    }
+  }
+
   const key = questionKey(parsed.wordId, parsed.type);
   const completed = await syncDailyCompletion(supabase, parsed.tz);
 
   return {
     recorded: data.recorded,
     questionKey: key,
+    correct,
     status: data.status,
     timesSeen: data.times_seen,
     nextReviewAt: data.next_review_at,

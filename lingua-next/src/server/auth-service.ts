@@ -84,3 +84,22 @@ export async function getCurrentUserId(): Promise<string | null> {
   } = await supabase.auth.getUser();
   return user?.id ?? null;
 }
+
+/** 当前账号的只读信息（我的页用）：邮箱与注册时刻，不读 user_metadata */
+export interface AccountInfo {
+  email: string | null;
+  /** Supabase Auth 的 created_at（UTC ISO 字符串） */
+  createdAt: string | null;
+}
+
+/** 供我的页读取账号信息（只读，不抛错；未登录时返回空字段） */
+export async function getCurrentAccount(): Promise<AccountInfo> {
+  const supabase = await createSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return {
+    email: user?.email ?? null,
+    createdAt: user?.created_at ?? null,
+  };
+}

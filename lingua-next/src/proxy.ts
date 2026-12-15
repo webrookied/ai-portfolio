@@ -15,6 +15,7 @@ const PROTECTED_PREFIXES = [
   "/daily",
   "/review",
   "/roadmap",
+  "/growth",
   "/profile",
   "/guild",
   "/lesson",

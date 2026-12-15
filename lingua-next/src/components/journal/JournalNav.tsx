@@ -13,6 +13,8 @@ const TABS = [
   { href: "/daily", label: "今日" },
   { href: "/review", label: "复习" },
   { href: "/roadmap", label: "路线" },
+  { href: "/growth", label: "成长" },
+  { href: "/profile", label: "我的" },
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {

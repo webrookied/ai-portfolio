@@ -43,3 +43,9 @@ export function daysBetweenKeys(from: string, to: string): number {
 export function formatMonthDay(key: string): string {
   return `${key.slice(5, 7)}-${key.slice(8, 10)}`;
 }
+
+/** YYYY-MM-DD → YYYY.MM.DD，用于手账印章与注册日期 */
+export function formatDotDate(key: string): string {
+  const [year = "", month = "", day = ""] = key.split("-");
+  return `${year}.${month}.${day}`;
+}

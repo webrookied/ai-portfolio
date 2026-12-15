@@ -7,9 +7,9 @@ import { TimeZoneSync } from "@/components/TimeZoneSync";
 
 /**
  * 应用外壳（日光手账版）：左侧索引栏 + 顶栏 + 纸面内容区。
- * V2 只开三个入口：今日 / 复习 / 路线，仍不做冒险 / 课堂 / 成长的空链接。
+ * V3 开五个入口：今日 / 复习 / 路线 / 成长 / 我的，仍不做冒险 / 课堂的空链接。
  * 高亮交给 JournalNav 用 usePathname() 判断——服务端 layout 拿不到当前路径。
- * TimeZoneSync 必须保留：今日任务与复习页都按用户本地日期取数。
+ * TimeZoneSync 必须保留：今日、复习、成长、我的都按用户本地日期取数。
  */
 export default function AppLayout({
   children,

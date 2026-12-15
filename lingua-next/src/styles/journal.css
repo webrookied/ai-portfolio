@@ -2422,3 +2422,344 @@ body {
     font-size: 12px;
   }
 }
+
+/* ============================================================
+   V3 · 成长页 / 我的页
+   只读聚合页：颜色只取 --journal-* 变量，半透明墨色沿用 rgba(43,38,32,x)；
+   不新增动画，成就卡与阶段行不可点击。
+   ============================================================ */
+
+.journal-growth,
+.journal-profile {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 分区标题右侧的 chip / 链接推到最右 */
+.journal-growth .journal-section-head .journal-chip,
+.journal-profile .journal-section-head .journal-chip,
+.journal-profile .journal-section-head .journal-btn {
+  margin-left: auto;
+}
+
+/* 两页的辅助说明与统计小字补到 12px（F6） */
+.journal-growth .journal-progress__note,
+.journal-profile .journal-progress__note,
+.journal-growth .journal-stat small,
+.journal-profile .journal-stat small {
+  font-size: 12px;
+}
+
+/* ---------------- 等级块 ---------------- */
+.journal-panel {
+  padding: 13px 16px;
+  border: 1.5px solid var(--journal-line);
+  border-radius: 6px;
+  background: var(--journal-card);
+  box-shadow: 2px 2px 0 rgba(43, 38, 32, 0.08);
+}
+
+/* ---------------- 纸灵块 ---------------- */
+.journal-spirit {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--journal-line);
+  border-radius: 6px;
+  background: var(--journal-card);
+  box-shadow: 2px 2px 0 rgba(43, 38, 32, 0.08);
+}
+
+.journal-spirit__art {
+  flex: none;
+  width: 64px;
+  height: auto;
+}
+
+.journal-spirit__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.journal-spirit__line {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--journal-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.journal-spirit__stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journal-spirit__stage {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--journal-ink-3);
+  white-space: nowrap;
+}
+
+.journal-spirit__stage-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--journal-mono);
+  font-size: 9px;
+  line-height: 1;
+}
+
+.journal-spirit__stage.is-done {
+  color: var(--journal-leaf);
+}
+
+.journal-spirit__stage.is-current {
+  font-weight: 700;
+  color: var(--journal-citrus-ink);
+}
+
+.journal-spirit__stage.is-current .journal-spirit__stage-dot {
+  border-color: var(--journal-citrus);
+  background: var(--journal-citrus);
+  box-shadow: 0 0 0 2px rgba(226, 112, 42, 0.18);
+}
+
+/* ---------------- 成就墙 ---------------- */
+.journal-achievement__summary {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--journal-ink-3);
+}
+
+.journal-achievement__group {
+  margin-top: 16px;
+}
+
+.journal-achievement__group-title {
+  margin: 0 0 8px;
+  font-family: var(--journal-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--journal-ink-2);
+}
+
+.journal-achievements {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.journal-achievement {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 108px;
+  padding: 12px 13px;
+  border: 1.5px solid var(--journal-line);
+  border-radius: 5px;
+  background: var(--journal-card);
+  box-shadow: 2px 2px 0 rgba(43, 38, 32, 0.07);
+}
+
+.journal-achievement.is-locked {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.journal-achievement.is-unlocked {
+  border-color: rgba(75, 138, 78, 0.45);
+  background: rgba(75, 138, 78, 0.09);
+}
+
+.journal-achievement__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.journal-achievement__name {
+  margin: 0;
+  font-family: var(--journal-serif);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.journal-achievement__cond {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--journal-ink-3);
+  overflow-wrap: anywhere;
+}
+
+.journal-achievement__progress {
+  margin: auto 0 0;
+  padding-top: 4px;
+  font-size: 12px;
+  color: var(--journal-ink-2);
+}
+
+.journal-achievement.is-unlocked .journal-achievement__progress {
+  color: var(--journal-leaf-ink);
+}
+
+/* ---------------- 我的页：账号 / 设置 ---------------- */
+.journal-account {
+  margin: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--journal-line);
+  border-radius: 6px;
+  background: var(--journal-card);
+  box-shadow: 2px 2px 0 rgba(43, 38, 32, 0.08);
+}
+
+.journal-account__row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 16px;
+  border-bottom: 1px dashed var(--journal-line-soft);
+}
+
+.journal-account__row:last-child {
+  border-bottom: 0;
+}
+
+.journal-account dt {
+  font-family: var(--journal-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--journal-ink-3);
+}
+
+.journal-account dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.journal-settings {
+  overflow: hidden;
+  border: 1.5px solid var(--journal-line);
+  border-radius: 6px;
+  background: var(--journal-card);
+  box-shadow: 2px 2px 0 rgba(43, 38, 32, 0.08);
+}
+
+.journal-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-bottom: 1px dashed var(--journal-line-soft);
+}
+
+.journal-setting:last-child {
+  border-bottom: 0;
+}
+
+.journal-setting__main {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.journal-setting__label {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--journal-ink);
+}
+
+.journal-setting__desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--journal-ink-3);
+  overflow-wrap: anywhere;
+}
+
+.journal-setting__action {
+  flex: none;
+  margin-left: auto;
+}
+
+.journal-setting__status {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--journal-leaf-ink);
+  overflow-wrap: anywhere;
+}
+
+.journal-setting__status.is-error {
+  color: var(--journal-stamp);
+}
+
+/* ---------------- 页脚口径说明 ---------------- */
+.journal-growth__note,
+.journal-profile__note {
+  margin: 20px 0 0;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--journal-line);
+  border-radius: 5px;
+  background: rgba(251, 246, 234, 0.7);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--journal-ink-3);
+}
+
+@media (max-width: 900px) {
+  .journal-achievements {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .journal-achievements {
+    grid-template-columns: 1fr;
+  }
+
+  .journal-achievement {
+    min-height: 0;
+  }
+
+  .journal-spirit {
+    gap: 10px;
+    padding: 12px 13px;
+  }
+
+  .journal-spirit__art {
+    width: 52px;
+  }
+
+  .journal-account__row {
+    grid-template-columns: 84px minmax(0, 1fr);
+    padding: 10px 13px;
+  }
+
+  .journal-setting {
+    padding: 12px 13px;
+  }
+}

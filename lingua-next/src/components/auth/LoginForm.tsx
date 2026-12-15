@@ -157,7 +157,7 @@ export function LoginForm() {
       {hint !== null ? <p className="journal-hint">{hint}</p> : null}
 
       <button
-        className="journal-btn journal-btn--ink journal-btn--block"
+        className="journal-btn journal-btn--citrus journal-btn--block"
         type="submit"
         disabled={pending}
       >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import { Momo } from "@/components/journal/Momo";
 import type {
@@ -85,16 +85,16 @@ function CompletionCard({
   onShare,
 }: CompletionCardProps) {
   return (
-    <section className="journal-complete" role="status" aria-live="polite">
+    <section className="journal-complete" aria-labelledby="journal-complete-title">
       <div className="journal-complete__stamp" aria-hidden="true">
         今日
         <br />
-        结清
+        完成
       </div>
 
       <div className="journal-complete__body">
         <p className="journal-kicker">SETTLEMENT · 今日结算</p>
-        <h2 className="journal-complete__title">
+        <h2 className="journal-complete__title" id="journal-complete-title">
           这一页<span className="journal-hl">写完了</span>
         </h2>
         <p className="journal-complete__line">
@@ -117,31 +117,36 @@ function CompletionCard({
           </div>
         </div>
 
+        <div className="journal-next">
+          <b>明日提示</b>
+          <p>答错的词已经排进下次复习，明天会先回来；答对的词间隔会拉长。</p>
+        </div>
+
         <div className="journal-complete__momo">
           <Momo className="journal-complete__momo-art" />
-          <p>答错的词已经排进下次复习，明天它们会自己找上门。</p>
+          <p>今天这一页收好啦，去喝口水，明天见。</p>
         </div>
 
         <div className="journal-share">
           <button
             type="button"
-            className="journal-btn journal-btn--citrus"
+            className="journal-btn journal-btn--citrus journal-btn--block"
             onClick={onShare}
             disabled={shareState === "copied"}
           >
-            {shareState === "copied" ? "已复制战绩" : "分享今日手账"}
+            分享今日手账
           </button>
-          <small>
+          <small role="status" aria-live="polite">
             {shareState === "copied"
-              ? "已复制到剪贴板，去粘贴给朋友吧。"
+              ? "已复制分享文案"
               : shareState === "error"
-                ? "当前环境不支持分享，请手动复制。"
-                : "只分享文字战报，不生成图片。"}
+                ? "复制失败，请手动选择文本"
+                : "优先调用系统分享，不支持时复制文案"}
           </small>
         </div>
 
         <p className="journal-complete__foot">
-          结清于 {taskDate} · {tz}
+          累计打开 {openedDays} 天 · 结清于 {taskDate} · {tz}
         </p>
       </div>
     </section>
@@ -194,15 +199,8 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
     [snapshot.words],
   );
 
-  // 答完最后一题时把结算卡滚进视野；首次进入就已完成的不做跳动
-  const completeRef = useRef<HTMLDivElement>(null);
-  const wasFinished = useRef(finished);
-  useEffect(() => {
-    if (finished && !wasFinished.current) {
-      completeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    wasFinished.current = finished;
-  }, [finished]);
+  // 提交后把焦点留在题目卡内：选项按钮随即禁用，不接管的话焦点会掉到 body
+  const quizRefs = useRef(new Map<string, HTMLElement>());
 
   const momoLine = useMemo(() => {
     if (total === 0) return "今天没有排到卡片，明天再来翻一页。";
@@ -222,6 +220,8 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
       const correct = option === question.answer;
       setFailure(null);
       setPendingKeys((previous) => new Set(previous).add(question.key));
+      // 选项即将禁用，先把焦点交给题目卡，键盘/读屏用户不会掉出题目区域
+      quizRefs.current.get(question.key)?.focus({ preventScroll: true });
 
       try {
         const response = await fetch("/api/daily/answer", {
@@ -282,25 +282,33 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
       `累计打开 ${snapshot.openedDays} 天。`,
     ].join("\n");
 
-    try {
-      if (typeof navigator.share === "function") {
+    const copySummary = async (): Promise<boolean> => {
+      try {
+        if (typeof navigator.clipboard?.writeText !== "function") {
+          return false;
+        }
+        await navigator.clipboard.writeText(summary);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    if (typeof navigator.share === "function") {
+      try {
         await navigator.share({ title: "LINGUA 日光手账", text: summary });
         setShareState("idle");
         return;
+      } catch (error) {
+        // 用户主动取消：不提示、也不复制
+        if (error instanceof Error && error.name === "AbortError") {
+          return;
+        }
+        // 系统分享不可用（非取消）时继续走复制
       }
-      if (navigator.clipboard === undefined) {
-        setShareState("error");
-        return;
-      }
-      await navigator.clipboard.writeText(summary);
-      setShareState("copied");
-    } catch (error) {
-      // 用户主动取消分享不算失败
-      if (error instanceof DOMException && error.name === "AbortError") {
-        return;
-      }
-      setShareState("error");
     }
+
+    setShareState((await copySummary()) ? "copied" : "error");
   }, [
     accuracy,
     correctCount,
@@ -387,24 +395,6 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
           答对 +{POINTS_CORRECT} 墨点 · 答错 +{POINTS_WRONG} 墨点，每题只计一次。
         </p>
       </div>
-
-      {finished ? (
-        <div ref={completeRef}>
-          <CompletionCard
-            taskDate={snapshot.taskDate}
-            tz={snapshot.tz}
-            total={total}
-            correctCount={correctCount}
-            accuracy={accuracy}
-            points={points}
-            openedDays={snapshot.openedDays}
-            reviewCount={reviewWords.length}
-            freshCount={freshWords.length}
-            shareState={shareState}
-            onShare={handleShareClick}
-          />
-        </div>
-      ) : null}
 
       <div className="journal-block">
         <div className="journal-section-head">
@@ -508,6 +498,15 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
                 <article
                   className={`journal-quiz ${record !== undefined ? "is-done" : ""}`}
                   key={question.key}
+                  ref={(node) => {
+                    if (node === null) {
+                      quizRefs.current.delete(question.key);
+                    } else {
+                      quizRefs.current.set(question.key, node);
+                    }
+                  }}
+                  tabIndex={-1}
+                  aria-busy={pendingKeys.has(question.key)}
                 >
                   <div className="journal-quiz__top">
                     <span className="journal-quiz__idx">Q{index + 1}</span>
@@ -534,25 +533,42 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
                           <span className="journal-opt__mark">
                             {OPTION_LETTERS[optionIndex] ?? optionIndex + 1}
                           </span>
-                          <span>{option}</span>
+                          <span className="journal-opt__label">{option}</span>
+                          {record !== undefined && option === question.answer ? (
+                            <span className="journal-opt__tag">正确答案</span>
+                          ) : null}
+                          {record !== undefined &&
+                          record.picked === option &&
+                          option !== question.answer ? (
+                            <span className="journal-opt__tag journal-opt__tag--wrong">
+                              你的选择
+                            </span>
+                          ) : null}
                         </button>
                       );
                     })}
                   </div>
 
-                  {record !== undefined ? (
-                    <div className="journal-feedback">
-                      <div className="journal-feedback__top">
-                        <b className={record.correct ? "is-ok" : "is-no"}>
-                          {record.correct ? "答对了" : "答错了"}
-                        </b>
-                        <span className="journal-points">
-                          +{record.correct ? POINTS_CORRECT : POINTS_WRONG} 墨点
-                        </span>
+                  <div
+                    className="journal-feedback-slot"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
+                    {record !== undefined ? (
+                      <div className="journal-feedback">
+                        <div className="journal-feedback__top">
+                          <b className={record.correct ? "is-ok" : "is-no"}>
+                            {record.correct ? "答对了" : "这次没对"}
+                          </b>
+                          <span className="journal-points">
+                            +{record.correct ? POINTS_CORRECT : POINTS_WRONG} 墨点
+                          </span>
+                        </div>
+                        <p className="journal-explain">{question.explain}</p>
                       </div>
-                      <p className="journal-explain">{question.explain}</p>
-                    </div>
-                  ) : null}
+                    ) : null}
+                  </div>
                 </article>
               );
             })}
@@ -560,9 +576,21 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
         )}
       </div>
 
-      <p className="journal-foot">
-        任务日期 {snapshot.taskDate} · 时区 {snapshot.tz} · 累计打开 {snapshot.openedDays} 天
-      </p>
+      {finished ? (
+        <CompletionCard
+          taskDate={snapshot.taskDate}
+          tz={snapshot.tz}
+          total={total}
+          correctCount={correctCount}
+          accuracy={accuracy}
+          points={points}
+          openedDays={snapshot.openedDays}
+          reviewCount={reviewWords.length}
+          freshCount={freshWords.length}
+          shareState={shareState}
+          onShare={handleShareClick}
+        />
+      ) : null}
     </section>
   );
 }

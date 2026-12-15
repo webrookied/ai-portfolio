@@ -14,14 +14,16 @@
   /* —— 墨 —— */
   --journal-ink: #2b2620;
   --journal-ink-2: #574c3d;
-  --journal-ink-3: #8a7b64;
+  --journal-ink-3: #6b5d49;
   --journal-line: rgba(43, 38, 32, 0.22);
   --journal-line-soft: rgba(43, 38, 32, 0.12);
   /* —— 点缀：柑橘橙 / 荧光黄 / 叶绿 / 印章红 —— */
   --journal-citrus: #e2702a;
+  --journal-citrus-ink: #9a4612;
   --journal-highlight: #ffe14d;
   --journal-leaf: #4b8a4e;
-  --journal-stamp: #b8452f;
+  --journal-leaf-ink: #2f5f33;
+  --journal-stamp: #a8402c;
   --journal-tape: rgba(255, 224, 124, 0.58);
   /* —— 字体：标题衬线 / 正文无衬线 / 数据等宽 —— */
   --journal-serif: "Fraunces", "Noto Serif SC", "Songti SC", "STSong", serif;
@@ -197,7 +199,9 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 5px;
+  min-height: 44px;
   padding: 10px 4px;
   border: 1.5px solid transparent;
   border-radius: 8px;
@@ -466,7 +470,8 @@ body {
 
 .journal-btn--citrus {
   --jbtn-bg: var(--journal-citrus);
-  --jbtn-fg: #fff8ef;
+  /* 橙底配深墨：对比度约 4.6:1，近白字只有约 3.0:1 */
+  --jbtn-fg: var(--journal-ink);
 }
 
 .journal-btn--ghost {
@@ -484,8 +489,9 @@ body {
 }
 
 .journal-btn--sm {
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
   border-width: 1.5px;
   font-size: 12px;
 }
@@ -604,7 +610,7 @@ body {
   font-family: var(--journal-mono);
   font-size: 8px;
   letter-spacing: 0.06em;
-  color: rgba(184, 69, 47, 0.78);
+  color: #8a4a38;
 }
 
 /* Momo 陪伴条 */
@@ -650,7 +656,7 @@ body {
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--journal-citrus);
+  color: var(--journal-citrus-ink);
 }
 
 .journal-momo-strip__say p {
@@ -704,7 +710,7 @@ body {
 }
 
 .journal-stat:nth-child(2) b {
-  color: var(--journal-citrus);
+  color: var(--journal-citrus-ink);
 }
 
 .journal-stat:nth-child(3) b {
@@ -951,6 +957,11 @@ body {
   background: #faf4e6;
 }
 
+.journal-quiz:focus-visible {
+  outline: 2px dashed var(--journal-citrus);
+  outline-offset: 4px;
+}
+
 .journal-quiz__top {
   display: flex;
   align-items: center;
@@ -1025,6 +1036,30 @@ body {
   color: var(--journal-ink-2);
 }
 
+.journal-opt__label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 正误不只靠颜色：已答后给选项加文字标记 */
+.journal-opt__tag {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid rgba(75, 138, 78, 0.55);
+  border-radius: 3px;
+  background: rgba(75, 138, 78, 0.16);
+  color: var(--journal-leaf-ink);
+  font-family: var(--journal-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.journal-opt__tag--wrong {
+  border-color: rgba(168, 64, 44, 0.55);
+  background: rgba(168, 64, 44, 0.14);
+  color: var(--journal-stamp);
+}
+
 .journal-opt.is-correct {
   border-color: var(--journal-leaf);
   background: rgba(75, 138, 78, 0.13);
@@ -1089,7 +1124,7 @@ body {
 }
 
 .journal-feedback__top b.is-ok {
-  color: var(--journal-leaf);
+  color: var(--journal-leaf-ink);
 }
 
 .journal-feedback__top b.is-no {
@@ -1241,7 +1276,7 @@ body {
   font-size: 27px;
   font-weight: 600;
   line-height: 1.1;
-  color: var(--journal-citrus);
+  color: var(--journal-citrus-ink);
 }
 
 .journal-complete__stats div:nth-child(2) b {
@@ -1282,13 +1317,44 @@ body {
   height: auto;
 }
 
+/* 明日提示：独立于结算数据，告诉用户明天会发生什么 */
+.journal-next {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--journal-line);
+  border-left: 5px solid var(--journal-citrus);
+  border-radius: 4px;
+  background: rgba(255, 225, 77, 0.16);
+}
+
+.journal-next b {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--journal-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--journal-citrus-ink);
+}
+
+.journal-next p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--journal-ink-2);
+}
+
 .journal-share {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
   padding-top: 14px;
   border-top: 1.5px solid var(--journal-line);
+}
+
+.journal-share .journal-btn {
+  width: 100%;
+  min-height: 48px;
 }
 
 .journal-share small {
@@ -1368,13 +1434,33 @@ body {
   background: var(--journal-card);
 }
 
-.journal-foot {
-  margin: 26px 0 0;
-  text-align: right;
-  font-family: var(--journal-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
-  color: var(--journal-ink-3);
+/* (app) 错误边界：库/密钥异常时的兜底页面 */
+.journal-error-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 30px 28px;
+  border: 1.5px solid var(--journal-line);
+  border-radius: 6px;
+  background: var(--journal-card);
+  box-shadow: 5px 6px 0 rgba(43, 38, 32, 0.12);
+}
+
+.journal-error-page__art {
+  width: 84px;
+  height: auto;
+  animation: momoFloat 5s ease-in-out infinite;
+}
+
+.journal-error-page .journal-title {
+  font-size: 28px;
+}
+
+.journal-error-page .journal-sub {
+  margin: 0;
 }
 
 /* ---------------- 登录页 ---------------- */
@@ -1472,7 +1558,7 @@ body {
   font-family: var(--journal-mono);
   font-size: 10px;
   letter-spacing: 0.14em;
-  color: var(--journal-citrus);
+  color: var(--journal-citrus-ink);
 }
 
 .journal-auth__steps b {
@@ -1609,7 +1695,7 @@ body {
 
 .journal-tabs__btn {
   flex: 1;
-  height: 36px;
+  height: 44px;
   border: 0;
   background: transparent;
   color: var(--journal-ink-3);
@@ -1885,10 +1971,6 @@ body {
 
   .journal-complete__stats {
     gap: 20px;
-  }
-
-  .journal-foot {
-    text-align: left;
   }
 }
 

@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { DatabaseError } from "@/lib/errors";
+import { DatabaseError, ValidationError } from "@/lib/errors";
 import { createSupabaseClient } from "@/server/supabase/client";
 
 /**
@@ -34,9 +34,15 @@ export async function signIn(credentials: Credentials): Promise<AuthResult> {
   });
 
   if (error !== null) {
-    throw new DatabaseError(error.message === "Invalid login credentials"
-      ? "邮箱或密码不正确"
-      : `登录失败：${error.message}`, error);
+    // 凭据错误是用户输入问题（400），不能被包成 db_error 的 502，
+    // 否则前端只能看到「服务暂时不可用」，也会误导用户。
+    if (
+      error.code === "invalid_credentials" ||
+      error.message === "Invalid login credentials"
+    ) {
+      throw new ValidationError("邮箱或密码不正确");
+    }
+    throw new DatabaseError(`登录失败：${error.message}`, error);
   }
 
   return {

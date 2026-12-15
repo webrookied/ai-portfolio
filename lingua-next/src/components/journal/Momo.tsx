@@ -1,5 +1,5 @@
 /**
- * 纸灵 Momo —— 折纸小鸟，轻量陪伴元素。
+ * 纸灵 Momo —— 折纸小鸟，轻量陪伴元素（纯装饰，不进无障碍树、不进 Tab 顺序）。
  * 纯内联 SVG（无图标库、无网络请求）：折纸的每个面用不同纸色区分，
  * 墨线描边沿用日光手账的墨色 token，尺寸由外部 class 控制。
  * 配色写在 journal.css 里（.momo-art__*），SVG 内不写死颜色。
@@ -9,8 +9,7 @@ export function Momo({ className }: { className?: string }) {
     <svg
       className={className}
       viewBox="0 0 132 112"
-      role="img"
-      aria-label="纸灵 Momo，一只折纸小鸟"
+      aria-hidden="true"
       focusable="false"
     >
       {/* 落在纸面上的淡影 */}

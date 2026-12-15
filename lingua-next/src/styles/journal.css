@@ -2412,3 +2412,13 @@ body {
     margin: 0;
   }
 }
+
+/* V2-01：移动端路线页三处辅助文字补到 12px。
+   限定在 .journal-roadmap 内，避免把今日页的进度说明一起改掉。 */
+@media (max-width: 720px) {
+  .journal-roadmap .journal-unit__sub,
+  .journal-roadmap .journal-station__words,
+  .journal-roadmap .journal-progress__note {
+    font-size: 12px;
+  }
+}

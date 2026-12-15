@@ -13,6 +13,16 @@ export interface QuizQuestion {
   wordId: number;
   word: string;
   prompt: string;
+  /** 作答方式：options = 四选一；text = 文本输入（spell） */
+  mode: "options" | "text";
+  /** 题面辅助提示行（spell：词性 · 字母数）；无提示的题型为 null */
+  hint: string | null;
+  /** 文本输入题的最大长度（spell = 字母数 + 10）；选项题为 null */
+  maxLength: number | null;
+  /**
+   * 选项列表。spell 为空数组——「不出现空按钮区」由 UI 判断 options.length > 0，
+   * 这里不用可选字段，避免每个调用方多一层 undefined 判断。
+   */
   options: string[];
   answer: string;
   explain: string;
@@ -63,4 +73,5 @@ export const QUESTION_TYPE_LABEL: Record<QuestionType, string> = {
   choice: "看词选义",
   reverse: "看义选词",
   usage: "例句填空",
+  spell: "看义拼写",
 };

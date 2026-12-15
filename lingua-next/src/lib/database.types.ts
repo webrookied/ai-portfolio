@@ -6,7 +6,11 @@
 
 export type ReviewStatus = "new" | "reviewing" | "mastered";
 export type AttemptResult = "correct" | "wrong";
-export type QuestionType = "choice" | "reverse" | "usage";
+/**
+ * 题型：与 db/schema.sql 的 attempts.question_type CHECK 一一对应。
+ * V4 由 3 值扩为 4 值（追加 spell），历史三类值不变。
+ */
+export type QuestionType = "choice" | "reverse" | "usage" | "spell";
 
 /** 词库内容表 public.vocab */
 export type VocabRow = {

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 
+import { SpellAnswer } from "@/components/daily/SpellAnswer";
 import { Momo } from "@/components/journal/Momo";
 import type {
   DailySnapshot,
@@ -9,6 +10,8 @@ import type {
   SubmitAnswerResult,
 } from "@/lib/daily.types";
 import { QUESTION_TYPE_LABEL } from "@/lib/daily.types";
+import { useOnlineStatus } from "@/lib/online";
+import { isSpellingCorrect } from "@/lib/spell";
 
 /**
  * 今日任务看板（日光手账版）。
@@ -166,6 +169,8 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
   );
   const [failure, setFailure] = useState<string | null>(null);
   const [shareState, setShareState] = useState<ShareState>("idle");
+  // 断网时禁用提交，但不做本地暂存/补传（V4 Q8）：恢复在线后自动解除
+  const online = useOnlineStatus();
 
   const total = snapshot.questions.length;
   const answeredCount = useMemo(
@@ -218,12 +223,20 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
   }, [answeredCount, finished, freshWords.length, reviewWords.length, total]);
 
   const submitAnswer = useCallback(
-    async (question: QuizQuestion, option: string): Promise<void> => {
+    async (
+      question: QuizQuestion,
+      picked: string,
+      correct: boolean,
+    ): Promise<void> => {
       if (answers[question.key] !== undefined || pendingKeys.has(question.key)) {
         return;
       }
+      // 离线时请求必然失败，直接拦在 UI 层，避免把「网络问题」显示成「数据问题」
+      if (!online) {
+        setFailure("当前离线，本次答题未提交");
+        return;
+      }
 
-      const correct = option === question.answer;
       setFailure(null);
       setPendingKeys((previous) => new Set(previous).add(question.key));
       // 选项即将禁用，先把焦点交给题目卡，键盘/读屏用户不会掉出题目区域
@@ -255,7 +268,7 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
         // 对错，避免「点了没反应」；选项随即锁定，不会重复计分。
         setAnswers((previous) => ({
           ...previous,
-          [question.key]: { correct: result.correct, picked: option },
+          [question.key]: { correct: result.correct, picked },
         }));
       } catch {
         setFailure("网络异常，本次答题未记录，请重试");
@@ -267,7 +280,7 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
         });
       }
     },
-    [answers, pendingKeys, snapshot.tz],
+    [answers, online, pendingKeys, snapshot.tz],
   );
 
   const optionClass = useCallback(
@@ -535,37 +548,64 @@ export function DailyBoard({ snapshot }: { snapshot: DailySnapshot }) {
 
                   <p className="journal-quiz__prompt">{question.prompt}</p>
 
-                  <div className="journal-quiz__opts">
-                    {question.options.map((option, optionIndex) => {
-                      const handleClick = (): void => {
-                        void submitAnswer(question, option);
-                      };
-                      return (
-                        <button
-                          className={optionClass(question, option)}
-                          disabled={locked}
-                          key={`${question.key}:${optionIndex}`}
-                          onClick={handleClick}
-                          type="button"
-                        >
-                          <span className="journal-opt__mark">
-                            {OPTION_LETTERS[optionIndex] ?? optionIndex + 1}
-                          </span>
-                          <span className="journal-opt__label">{option}</span>
-                          {record !== undefined && option === question.answer ? (
-                            <span className="journal-opt__tag">正确答案</span>
-                          ) : null}
-                          {record !== undefined &&
-                          record.picked === option &&
-                          option !== question.answer ? (
-                            <span className="journal-opt__tag journal-opt__tag--wrong">
-                              你的选择
+                  {question.hint !== null ? (
+                    <p className="journal-quiz__hint">{question.hint}</p>
+                  ) : null}
+
+                  {question.mode === "text" ? (
+                    <SpellAnswer
+                      question={question}
+                      record={record}
+                      locked={locked}
+                      offline={!online}
+                      onSubmit={(value) => {
+                        void submitAnswer(
+                          question,
+                          value,
+                          isSpellingCorrect(value, question.answer),
+                        );
+                      }}
+                    />
+                  ) : null}
+
+                  {/* spell 没有选项：options 为空时不渲染选项区，避免出现空按钮盒子 */}
+                  {question.options.length > 0 ? (
+                    <div className="journal-quiz__opts">
+                      {question.options.map((option, optionIndex) => {
+                        const handleClick = (): void => {
+                          void submitAnswer(
+                            question,
+                            option,
+                            option === question.answer,
+                          );
+                        };
+                        return (
+                          <button
+                            className={optionClass(question, option)}
+                            disabled={locked || !online}
+                            key={`${question.key}:${optionIndex}`}
+                            onClick={handleClick}
+                            type="button"
+                          >
+                            <span className="journal-opt__mark">
+                              {OPTION_LETTERS[optionIndex] ?? optionIndex + 1}
                             </span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
+                            <span className="journal-opt__label">{option}</span>
+                            {record !== undefined && option === question.answer ? (
+                              <span className="journal-opt__tag">正确答案</span>
+                            ) : null}
+                            {record !== undefined &&
+                            record.picked === option &&
+                            option !== question.answer ? (
+                              <span className="journal-opt__tag journal-opt__tag--wrong">
+                                你的选择
+                              </span>
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
 
                   <div
                     className="journal-feedback-slot"

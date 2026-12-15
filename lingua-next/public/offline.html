@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f3ead8" />
+    <title>当前离线 · LINGUA 语灵纪元</title>
+    <!--
+      自包含离线页：内联全部样式，不依赖 /_next 资源与任何字体文件，
+      因此断网冷启动时一定画得出来。刻意不含任何用户数据与个人词表。
+    -->
+    <style>
+      :root {
+        color-scheme: light;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: calc(24px + env(safe-area-inset-top))
+          calc(18px + env(safe-area-inset-right))
+          calc(24px + env(safe-area-inset-bottom))
+          calc(18px + env(safe-area-inset-left));
+        background: #f3ead8;
+        background-image: radial-gradient(
+          ellipse at 50% 30%,
+          rgba(255, 253, 247, 0.85),
+          rgba(243, 234, 216, 0) 70%
+        );
+        color: #2b2620;
+        font-family:
+          "Manrope", -apple-system, BlinkMacSystemFont, "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 420px;
+        padding: 26px 22px 24px;
+        border: 1.5px solid rgba(43, 38, 32, 0.18);
+        border-radius: 6px;
+        background: #fffdf7;
+        box-shadow: 3px 3px 0 rgba(43, 38, 32, 0.14);
+      }
+
+      .stamp {
+        display: inline-block;
+        margin-bottom: 14px;
+        padding: 3px 9px;
+        border: 1.5px solid #b8452f;
+        border-radius: 4px;
+        color: #b8452f;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        transform: rotate(-3deg);
+      }
+
+      .kicker {
+        margin: 0 0 8px;
+        font-family: ui-monospace, "DM Mono", Menlo, monospace;
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #7a6a55;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: 24px;
+        line-height: 1.3;
+        letter-spacing: 0.02em;
+      }
+
+      h1 em {
+        font-style: normal;
+        background: linear-gradient(transparent 62%, rgba(226, 112, 42, 0.4) 62%);
+      }
+
+      p {
+        margin: 0 0 10px;
+        font-size: 14px;
+        line-height: 1.7;
+        color: #4a4034;
+      }
+
+      .hint {
+        font-size: 12.5px;
+        color: #7a6a55;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      button,
+      a.button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 18px;
+        border: 2px solid #2b2620;
+        border-radius: 6px;
+        background: #fffdf7;
+        box-shadow: 2px 2px 0 rgba(43, 38, 32, 0.18);
+        color: #2b2620;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      button.primary {
+        background: #e2702a;
+        color: #fffdf7;
+        border-color: #2b2620;
+      }
+
+      button:active,
+      a.button:active {
+        transform: translate(1px, 1px);
+        box-shadow: none;
+      }
+
+      .status {
+        margin-top: 14px;
+        min-height: 18px;
+        font-size: 12.5px;
+        color: #7a6a55;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="stamp">OFFLINE</span>
+      <p class="kicker">LINGUA · 日光手账</p>
+      <h1>现在没有<em>网络</em></h1>
+      <p>
+        语灵需要连上服务器才能取到今天的词与答题记录，所以离线时打不开手账。
+        这不是数据丢了，恢复网络后点下面按钮就能回到刚才那一页。
+      </p>
+      <p class="hint">今日任务与答题记录都没有缓存在本机，离线期间也不会补传。</p>
+
+      <div class="actions">
+        <button class="primary" id="retry" type="button">重试</button>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <script>
+      (function () {
+        var button = document.getElementById("retry");
+        var status = document.getElementById("status");
+
+        button.addEventListener("click", function () {
+          if (navigator.onLine === false) {
+            status.textContent = "网络还没恢复，连上 Wi-Fi 或流量后再试一次。";
+            return;
+          }
+          // 恢复网络后回到原页面（SW 不缓存 HTML，因此一定拿到最新一页）
+          window.location.reload();
+        });
+
+        window.addEventListener("offline", function () {
+          status.textContent = "当前又断网了。";
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -36,7 +36,7 @@ export const loadDailyInputSchema = z.object({
 
 export const submitAnswerInputSchema = z.object({
   wordId: z.number().int().positive(),
-  type: z.enum(["choice", "reverse", "usage"]),
+  type: z.enum(["choice", "reverse", "usage", "spell"]),
   correct: z.boolean(),
   tz: tzSchema.default("UTC"),
 });
@@ -45,7 +45,10 @@ export type LoadDailyInput = z.input<typeof loadDailyInputSchema>;
 export type SubmitAnswerInput = z.infer<typeof submitAnswerInputSchema>;
 
 function asQuestionType(value: string): QuestionType | null {
-  return value === "choice" || value === "reverse" || value === "usage"
+  return value === "choice" ||
+    value === "reverse" ||
+    value === "usage" ||
+    value === "spell"
     ? value
     : null;
 }
@@ -95,12 +98,21 @@ export async function loadDaily(input: LoadDailyInput): Promise<DailySnapshot> {
   // 不能按 REVIEW_LIMIT 取前缀——复习词不足时新词会顶到前面被误标成复习词，
   // 全新用户（零进度）更是会把前 3 个新词全部标错。
   const reviewIds = new Set(wordIds.slice(0, typedTask.review_count));
-  const questions = buildQuiz(rows);
+
+  // 兼容规则（V4 §1.5）：当天已有答题记录的词锁定为库里记录的题型，
+  // 只有当天没有任何记录的词才按 index % N 轮转。否则发版把 N 从 3 改 4 后，
+  // 已答过的词会冒出「同词不同题型」的第二题，导致同一天两次推进 SRS。
+  const lockedTypes = new Map<number, QuestionType>();
+  for (const [wordId, attempt] of attempts) {
+    lockedTypes.set(wordId, attempt.type);
+  }
+
+  const questions = buildQuiz(rows, lockedTypes);
   const answered: Record<string, boolean> = {};
   for (const question of questions) {
-    const mark = attempts.get(question.key);
-    if (mark !== undefined) {
-      answered[question.key] = mark;
+    const attempt = attempts.get(question.wordId);
+    if (attempt !== undefined) {
+      answered[question.key] = attempt.correct;
     }
   }
 
@@ -155,11 +167,16 @@ async function fetchWordsInOrder(
     .filter((row): row is VocabRow => row !== undefined);
 }
 
-/** 当天已答记录：key = `${wordId}:${type}` */
+/** 当天已答记录：wordId → 首次作答的题型与对错（一天一词最多一条） */
+interface AnsweredAttempt {
+  type: QuestionType;
+  correct: boolean;
+}
+
 async function fetchAnswered(
   supabase: Awaited<ReturnType<typeof createSupabaseClient>>,
   taskDate: string,
-): Promise<Map<string, boolean>> {
+): Promise<Map<number, AnsweredAttempt>> {
   const { data, error } = await supabase
     .from("attempts")
     .select("word_id,question_type,is_correct")
@@ -169,11 +186,15 @@ async function fetchAnswered(
     throw new DatabaseError(`读取答题记录失败：${error.message}`, error);
   }
 
-  const map = new Map<string, boolean>();
+  // 用 wordId 作键而不是 `${wordId}:${type}`：题型要反过来去锁定出题，
+  // 若键里带上题型就没法回答「这个词今天答的是哪一类」。
+  // 同词多行理论上不会出现（唯一约束），真出现时以先读到的一行为准，结果稳定。
+  const map = new Map<number, AnsweredAttempt>();
   for (const row of data ?? []) {
     const type = asQuestionType(row.question_type);
     if (type === null) continue;
-    map.set(questionKey(row.word_id, type), row.is_correct);
+    if (map.has(row.word_id)) continue;
+    map.set(row.word_id, { type, correct: row.is_correct });
   }
   return map;
 }
@@ -287,12 +308,7 @@ async function syncDailyCompletion(
 
   const attempts = await fetchAnswered(supabase, typedTask.task_date);
   // 题目类型按位置轮转生成，这里只要求「当天任务的每个词都至少答过一题」
-  const answeredWords = new Set(
-    [...attempts.keys()].map((key) => Number(key.split(":")[0])),
-  );
-  const allCovered = typedTask.word_ids.every((wordId) =>
-    answeredWords.has(wordId),
-  );
+  const allCovered = typedTask.word_ids.every((wordId) => attempts.has(wordId));
 
   if (!allCovered) {
     return false;

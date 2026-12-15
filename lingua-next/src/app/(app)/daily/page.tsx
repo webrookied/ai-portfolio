@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { DailyBoard } from "@/components/daily/DailyBoard";
 import { Momo } from "@/components/journal/Momo";
+import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { readTimezone } from "@/lib/timezone";
 import { getCurrentUserId } from "@/server/auth-service";
 import { loadDaily } from "@/server/daily-service";
@@ -41,5 +42,11 @@ export default async function DailyPage() {
 
   const snapshot = await loadDaily({ tz });
 
-  return <DailyBoard snapshot={snapshot} />;
+  return (
+    <>
+      <DailyBoard snapshot={snapshot} />
+      {/* 安装引导放在今日页尾部：不遮挡任何题目，且只在已登录页面出现 */}
+      <InstallPrompt />
+    </>
+  );
 }

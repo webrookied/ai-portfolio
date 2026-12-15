@@ -73,8 +73,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 export const config = {
-  // 排除静态资源，避免每个请求都跑一遍会话刷新
+  // 排除静态资源，避免每个请求都跑一遍会话刷新。
+  // V4 新增两项：manifest.webmanifest（安装元数据）与 offline.html（离线页）——
+  // 两者都不含个人数据、也不需要登录态，若被代理拦截，每次都会白跑一次 auth.getUser()，
+  // 且断网/未登录场景下拿不到离线页。
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|offline.html|sw.js|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|webmanifest|html)$).*)",
   ],
 };

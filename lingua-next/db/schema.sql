@@ -172,7 +172,8 @@ create table if not exists public.attempts (
   user_id       uuid        not null references auth.users (id) on delete cascade,
   word_id       integer     not null references public.vocab (id) on delete cascade,
   task_date     date        not null,
-  question_type text        not null check (question_type in ('choice', 'reverse', 'usage')),
+  -- V4：题型 3 → 4，追加 spell（看义拼写）。历史三值不变，无需回填。
+  question_type text        not null check (question_type in ('choice', 'reverse', 'usage', 'spell')),
   is_correct    boolean     not null,
   answered_at   timestamptz not null default now(),
   -- 每人每天每道「题」只留一条。题目身份 = (word_id, question_type)，
@@ -181,6 +182,14 @@ create table if not exists public.attempts (
 );
 
 comment on table public.attempts is '答题流水：同用户同日同词同题型只保留首答';
+
+-- V4 枚举扩展（幂等）：表已存在时 create table if not exists 不会改既有 CHECK，
+-- 这里显式重建约束，保证「重跑本文件即可把三值库升级为四值库」。
+-- 迁移与回滚脚本见 db/migrations/。
+alter table public.attempts drop constraint if exists attempts_question_type_check;
+alter table public.attempts
+  add constraint attempts_question_type_check
+  check (question_type in ('choice', 'reverse', 'usage', 'spell'));
 
 create index if not exists attempts_user_date_idx on public.attempts (user_id, task_date);
 
@@ -385,7 +394,7 @@ begin
   end if;
 
   if p_question_type is null
-     or p_question_type not in ('choice', 'reverse', 'usage') then
+     or p_question_type not in ('choice', 'reverse', 'usage', 'spell') then
     raise exception 'question_type 非法: %', p_question_type using errcode = '22023';
   end if;
 

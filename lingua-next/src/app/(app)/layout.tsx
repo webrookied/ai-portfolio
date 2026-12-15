@@ -1,14 +1,15 @@
 import Link from "next/link";
 
+import { JournalNav } from "@/components/journal/JournalNav";
 import { Momo } from "@/components/journal/Momo";
 import { SignOutButton } from "@/components/SignOutButton";
 import { TimeZoneSync } from "@/components/TimeZoneSync";
 
 /**
  * 应用外壳（日光手账版）：左侧索引栏 + 顶栏 + 纸面内容区。
- * 本版只迁移了「今日任务」一页，所以索引栏只开一个标签，
- * 不做冒险 / 课堂 / 复习 / 成长的空链接，避免点进去 404。
- * TimeZoneSync 必须保留：今日任务按用户本地日期取数。
+ * V2 只开三个入口：今日 / 复习 / 路线，仍不做冒险 / 课堂 / 成长的空链接。
+ * 高亮交给 JournalNav 用 usePathname() 判断——服务端 layout 拿不到当前路径。
+ * TimeZoneSync 必须保留：今日任务与复习页都按用户本地日期取数。
  */
 export default function AppLayout({
   children,
@@ -24,16 +25,11 @@ export default function AppLayout({
           <small>LINGUA</small>
         </Link>
 
-        <nav className="journal-rail__nav" aria-label="主导航">
-          <Link className="journal-tab is-active" href="/daily">
-            <span className="journal-tab__dot" aria-hidden="true" />
-            今日
-          </Link>
-        </nav>
+        <JournalNav />
 
         <div className="journal-rail__spacer" />
 
-        <p className="journal-rail__note">本版只开今日这一页</p>
+        <p className="journal-rail__note">每天一页，先清复习再学新词</p>
 
         <div className="journal-rail__momo">
           <Momo className="journal-rail__momo-art" />

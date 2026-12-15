@@ -2101,3 +2101,314 @@ body {
     transition: none;
   }
 }
+
+/* ============================================================
+   V2 · 复习页 / 路线页
+   颜色只取 --journal-* 变量，不引入新的十六进制色值。
+   ============================================================ */
+
+/* ---------------- 复习页 ---------------- */
+.journal-review {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 卡片标签区可能同时有 2–3 个 chip，允许换行，不挤压 pos */
+.journal-word__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* 卡片副信息行：答过几次 / 上次对错 / 最近一次答错 */
+.journal-word__meta {
+  margin: 0;
+  font-family: var(--journal-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  color: var(--journal-ink-3);
+}
+
+/* 长释义、长例句不撑破卡片 */
+.journal-word__meaning,
+.journal-word__example {
+  overflow-wrap: anywhere;
+}
+
+.journal-review__count {
+  margin: 0 0 10px;
+  font-family: var(--journal-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--journal-ink-3);
+}
+
+.journal-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.journal-filter .journal-review__count {
+  margin: 0 0 0 auto;
+}
+
+.journal-filter__btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--journal-line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.4);
+  color: var(--journal-ink-3);
+  font-family: var(--journal-sans);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.journal-filter__btn:hover {
+  border-color: var(--journal-ink-3);
+  color: var(--journal-ink);
+}
+
+.journal-filter__btn.is-active {
+  border-color: var(--journal-ink);
+  background: var(--journal-ink);
+  color: var(--journal-paper);
+}
+
+.journal-filter__btn:focus-visible {
+  outline: 2px dashed var(--journal-citrus);
+  outline-offset: 3px;
+}
+
+.journal-review__more {
+  margin-top: 14px;
+}
+
+.journal-review__foot {
+  margin-top: 26px;
+}
+
+/* ---------------- 路线页 ---------------- */
+.journal-roadmap {
+  display: flex;
+  flex-direction: column;
+}
+
+.journal-unit {
+  margin-top: 22px;
+  overflow: hidden;
+  border: 1.5px solid var(--journal-line);
+  border-radius: 6px;
+  background: var(--journal-card);
+  box-shadow: 2px 2px 0 rgba(43, 38, 32, 0.08);
+}
+
+.journal-unit__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px 12px;
+  border-bottom: 1.5px dashed var(--journal-line);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.journal-unit__main {
+  min-width: 0;
+}
+
+.journal-unit__title {
+  margin: 0;
+  font-family: var(--journal-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.journal-unit__sub {
+  margin: 2px 0 0;
+  font-family: var(--journal-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  color: var(--journal-ink-3);
+}
+
+.journal-unit__head .journal-chip {
+  margin-left: auto;
+}
+
+.journal-stations {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 站点行固定五段：站号 / 词量 / 已掌握 / 状态 / 前 3 个词预览。整行不可点击 */
+.journal-station {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 56px 80px 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px dashed var(--journal-line-soft);
+  font-size: 12px;
+}
+
+.journal-station:last-child {
+  border-bottom: 0;
+}
+
+.journal-station.is-done {
+  opacity: 0.62;
+}
+
+.journal-station.is-current {
+  background: linear-gradient(
+    90deg,
+    rgba(226, 112, 42, 0.14),
+    rgba(226, 112, 42, 0.02) 55%,
+    transparent
+  );
+}
+
+.journal-station.is-current::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--journal-citrus);
+}
+
+.journal-station__no {
+  font-family: var(--journal-mono);
+  font-size: 11px;
+  color: var(--journal-ink-3);
+}
+
+.journal-station.is-current .journal-station__no {
+  color: var(--journal-citrus-ink);
+  font-weight: 700;
+}
+
+.journal-station__count {
+  font-family: var(--journal-mono);
+  font-size: 11px;
+  color: var(--journal-ink-3);
+}
+
+.journal-station__progress {
+  font-family: var(--journal-mono);
+  font-size: 12px;
+  color: var(--journal-ink);
+}
+
+.journal-station__progress b {
+  font-weight: 500;
+}
+
+.journal-station__chip {
+  justify-self: start;
+}
+
+.journal-station__words {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--journal-mono);
+  font-size: 10.5px;
+  color: var(--journal-ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.journal-roadmap__note {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--journal-line);
+  border-radius: 5px;
+  background: rgba(251, 246, 234, 0.7);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--journal-ink-3);
+}
+
+/* ---------------- 390px：导航与站点行收窄 ---------------- */
+@media (max-width: 720px) {
+  .journal-rail {
+    gap: 10px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .journal-rail__nav {
+    gap: 4px;
+  }
+
+  .journal-tab {
+    flex: none;
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+
+  .journal-station {
+    grid-template-columns: 34px 48px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "no count progress chip"
+      "words words words words";
+    row-gap: 5px;
+    padding: 10px 12px;
+  }
+
+  .journal-station__no {
+    grid-area: no;
+  }
+
+  .journal-station__count {
+    grid-area: count;
+  }
+
+  .journal-station__progress {
+    grid-area: progress;
+  }
+
+  .journal-station__chip {
+    grid-area: chip;
+    justify-self: end;
+  }
+
+  .journal-station__words {
+    grid-area: words;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 560px) {
+  .journal-rail__momo {
+    display: none;
+  }
+
+  .journal-tab {
+    padding: 8px 8px;
+    font-size: 11.5px;
+  }
+
+  .journal-unit__head {
+    padding: 12px 12px 10px;
+  }
+
+  .journal-filter .journal-review__count {
+    flex-basis: 100%;
+    margin: 0;
+  }
+}

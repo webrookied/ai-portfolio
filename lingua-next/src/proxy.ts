@@ -11,7 +11,14 @@ import { getServerEnv } from "@/lib/env";
  */
 
 /** 需要登录才能访问的页面路径前缀 */
-const PROTECTED_PREFIXES = ["/daily", "/profile", "/guild", "/lesson"] as const;
+const PROTECTED_PREFIXES = [
+  "/daily",
+  "/review",
+  "/roadmap",
+  "/profile",
+  "/guild",
+  "/lesson",
+] as const;
 
 /** 已登录时不应再访问的路径 */
 const GUEST_ONLY_PATHS = ["/login"] as const;
